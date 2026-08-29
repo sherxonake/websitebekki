@@ -9,11 +9,11 @@ import {
   ShieldCheck,
   Truck,
 } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AddToCartButton } from "@/components/add-to-cart-button";
 import { ProductCard } from "@/components/product-card";
+import { ProductMedia } from "@/components/product-media";
 import { formatPrice, getProductBySlug, products } from "@/lib/products";
 import { siteConfig } from "@/lib/site";
 
@@ -48,7 +48,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
       url: `/catalog/${product.slug}`,
       title: `${title} · ZETA.UZ`,
       description: product.summary,
-      images: [{ url: product.image, alt: product.imageAlt }],
+      images: [siteConfig.socialImage],
     },
   };
 }
@@ -63,9 +63,9 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const relatedProducts = products.filter((item) => item.id !== product.id).slice(0, 2);
 
   return (
-    <div className="overflow-x-clip">
+    <div className="overflow-x-clip pb-24 md:pb-0">
       <section className="border-b border-line bg-paper">
-        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-2 px-4 py-4 font-mono text-[0.58rem] uppercase tracking-[0.11em] text-steel sm:px-6 lg:px-10">
+        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-2 px-4 py-3 font-mono text-[0.68rem] uppercase tracking-[0.08em] text-steel sm:px-6 sm:py-4 lg:px-10">
           <Link href="/catalog" className="inline-flex items-center gap-2 hover:text-orange">
             <ArrowLeft size={14} aria-hidden="true" /> Каталог
           </Link>
@@ -78,39 +78,26 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
       <section className="site-grid border-b border-line">
         <div className="mx-auto grid max-w-[1600px] lg:grid-cols-[1.08fr_0.92fr]">
-          <div className="relative min-h-[390px] overflow-hidden border-line bg-[#ebe8df] sm:min-h-[560px] lg:border-r">
-            <Image
-              src={product.image}
-              alt={product.imageAlt}
-              fill
-              loading="eager"
-              sizes="(min-width: 1024px) 54vw, 100vw"
-              className="object-contain p-7 sm:p-12 lg:p-16"
-            />
-            <span className="absolute left-4 top-4 border border-ink bg-paper px-3 py-1.5 font-mono text-[0.58rem] font-bold uppercase tracking-[0.13em] sm:left-7 sm:top-7">
-              {product.badge}
-            </span>
-            <span className="absolute bottom-4 right-4 font-mono text-[0.58rem] uppercase tracking-[0.12em] text-steel sm:bottom-7 sm:right-7">
-              {product.sku}
-            </span>
+          <div className="border-line lg:border-r">
+            <ProductMedia product={product} variant="hero" eager />
           </div>
 
-          <div className="flex flex-col justify-center px-4 py-10 sm:px-8 sm:py-14 lg:px-10 xl:px-14">
+          <div className="flex flex-col justify-center px-4 py-8 sm:px-8 sm:py-12 lg:px-10 lg:py-14 xl:px-14">
             <div className="flex items-center justify-between gap-4">
-              <span className="font-mono text-[0.6rem] font-bold uppercase tracking-[0.14em] text-orange">
+              <span className="font-mono text-[0.7rem] font-bold uppercase tracking-[0.11em] text-orange">
                 {product.categoryLabel}
               </span>
-              <span className="font-mono text-[0.56rem] uppercase tracking-[0.1em] text-steel">Демо-позиция</span>
+              <span className="font-mono text-[0.68rem] uppercase tracking-[0.08em] text-steel">Демо-позиция</span>
             </div>
 
-            <h1 className="mt-6 break-words font-display text-[clamp(3.2rem,6vw,6.6rem)] font-semibold uppercase leading-[0.86] tracking-[-0.055em]">
+            <h1 className="mt-5 break-words font-display text-[clamp(2.75rem,6vw,6.6rem)] font-semibold uppercase leading-[0.88] tracking-[-0.05em]">
               {product.name}
               <span className="mt-2 block text-orange">{product.model}</span>
             </h1>
-            <p className="mt-6 max-w-xl text-base leading-7 text-steel">{product.summary}</p>
+            <p className="mt-5 max-w-xl text-[0.95rem] leading-7 text-steel sm:text-base">{product.summary}</p>
 
-            <div className="mt-8 border-y border-line py-6">
-              <p className="font-display text-[clamp(2rem,4vw,3.4rem)] font-semibold uppercase leading-none tracking-[-0.035em]">
+            <div className="mt-6 border-y border-line py-5 sm:mt-8 sm:py-6">
+              <p className="font-display text-[clamp(1.9rem,4vw,3.4rem)] font-semibold uppercase leading-none tracking-[-0.035em]">
                 {formatPrice(product.price)}
               </p>
               <p className="mt-3 flex items-center gap-2 text-xs font-semibold text-steel">
@@ -122,7 +109,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
             <dl className="mt-6 grid grid-cols-2 border-l border-t border-line">
               {product.specs.map((spec) => (
                 <div key={spec.label} className="min-w-0 border-b border-r border-line bg-paper p-4">
-                  <dt className="font-mono text-[0.54rem] uppercase tracking-[0.11em] text-steel">{spec.label}</dt>
+                  <dt className="font-mono text-[0.68rem] uppercase tracking-[0.08em] text-steel">{spec.label}</dt>
                   <dd className="mt-2 break-words text-xs font-extrabold uppercase leading-5">{spec.value}</dd>
                 </div>
               ))}
@@ -211,6 +198,26 @@ export default async function ProductPage({ params }: ProductPageProps) {
           </div>
         </div>
       </section>
+
+      <div className="fixed inset-x-0 bottom-0 z-[60] border-t border-ink/15 bg-paper/95 px-3 pt-3 shadow-[0_-16px_45px_rgba(30,35,38,0.14)] backdrop-blur-xl pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden">
+        <div className="mx-auto grid max-w-xl grid-cols-[1fr_auto] items-center gap-3">
+          <div className="min-w-0">
+            <span className="block font-mono text-[0.64rem] font-bold uppercase tracking-[0.1em] text-steel">
+              {product.model}
+            </span>
+            <strong className="mt-1 block whitespace-nowrap font-display text-base uppercase text-orange min-[380px]:text-lg">
+              {formatPrice(product.price)}
+            </strong>
+          </div>
+          <AddToCartButton
+            productId={product.id}
+            productName={`${product.name} ${product.model}`}
+            compact
+            announce={false}
+            className="min-h-12 whitespace-nowrap"
+          />
+        </div>
+      </div>
     </div>
   );
 }

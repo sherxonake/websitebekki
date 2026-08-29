@@ -12,16 +12,16 @@ const navigation = [
 
 export function SiteHeader() {
   return (
-    <header className="relative z-50 border-b border-line bg-cream/95 backdrop-blur">
+    <header className="sticky top-0 z-[70] border-b border-line bg-cream/95 shadow-[0_1px_0_rgba(30,35,38,0.04)] backdrop-blur-xl">
       <div className="border-b border-line/80 bg-ink text-cream">
-        <div className="mx-auto flex h-8 max-w-[1600px] items-center justify-between px-4 font-mono text-[0.62rem] uppercase tracking-[0.15em] sm:px-6 lg:px-10">
-          <span>Склад · Ташкент</span>
-          <span className="hidden text-cream/65 sm:block">Доставка по всему Узбекистану</span>
-          <span className="text-orange-bright">Онлайн-каталог · 24/7</span>
+        <div className="mx-auto flex h-8 max-w-[1600px] items-center justify-center px-4 font-mono text-[0.66rem] uppercase tracking-[0.1em] sm:justify-between sm:px-6 lg:px-10">
+          <span className="hidden sm:block">Склад · Ташкент</span>
+          <span className="text-cream/80">Доставка по всему Узбекистану</span>
+          <span className="hidden text-orange-bright sm:block">Онлайн-каталог · 24/7</span>
         </div>
       </div>
 
-      <div className="mx-auto flex h-[72px] max-w-[1600px] items-center justify-between gap-6 px-4 sm:px-6 lg:px-10">
+      <div className="mx-auto flex h-16 max-w-[1600px] items-center justify-between gap-6 px-4 sm:h-[72px] sm:px-6 lg:px-10">
         <BrandMark />
 
         <nav className="hidden items-center gap-7 lg:flex" aria-label="Основная навигация">
@@ -57,11 +57,11 @@ export function SiteHeader() {
         <div className="flex items-center gap-2 lg:hidden">
           <CartLink />
           <details className="group relative">
-            <summary className="grid size-10 cursor-pointer list-none place-items-center border border-line [&::-webkit-details-marker]:hidden">
+            <summary className="grid size-11 cursor-pointer list-none place-items-center border border-line bg-paper [&::-webkit-details-marker]:hidden">
               <Menu size={20} />
               <span className="sr-only">Открыть меню</span>
             </summary>
-            <div className="absolute right-0 top-12 w-[min(88vw,320px)] border border-line bg-cream p-5 shadow-[0_18px_60px_rgba(30,35,38,0.14)]">
+            <div className="absolute right-0 top-[3.25rem] w-[min(90vw,340px)] border border-line bg-cream p-5 shadow-[0_22px_70px_rgba(30,35,38,0.18)]">
               <nav className="flex flex-col" aria-label="Мобильная навигация">
                 {navigation.map((item) => (
                   <Link

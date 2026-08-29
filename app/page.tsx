@@ -41,24 +41,24 @@ function catalogGroupHref(slug: string): string {
 
 export default function HomePage() {
   return (
-    <div className="overflow-x-clip">
+    <div className="overflow-x-hidden">
       <section className="site-grid border-b border-line">
-        <div className="mx-auto grid min-h-[690px] max-w-[1600px] lg:grid-cols-[0.92fr_1.08fr]">
-          <div className="relative flex flex-col justify-between border-line px-4 py-10 sm:px-6 sm:py-14 lg:border-r lg:px-10 lg:py-16">
+        <div className="mx-auto grid max-w-[1600px] lg:min-h-[690px] lg:grid-cols-[0.92fr_1.08fr]">
+          <div className="relative flex flex-col justify-between border-line px-4 py-8 sm:px-6 sm:py-12 lg:border-r lg:px-10 lg:py-16">
             <div className="absolute left-4 top-5 size-12 opacity-70 technical-cross sm:left-6 lg:left-10" />
 
-            <div className="relative z-10 pt-12">
+            <div className="relative z-10 pt-9 sm:pt-12">
               <SectionMarker index="01" label="Склад · Ташкент" />
-              <h1 className="mt-7 max-w-[760px] break-words font-display text-[clamp(2.85rem,7.4vw,7.6rem)] font-semibold uppercase leading-[0.9] tracking-[-0.055em]">
+              <h1 className="mt-6 max-w-[760px] break-words font-display text-[clamp(2.55rem,7.4vw,7.6rem)] font-semibold uppercase leading-[0.91] tracking-[-0.05em]">
                 Фитнес-оборудование
                 <span className="block text-orange">для всего</span>
                 Узбекистана
               </h1>
-              <p className="mt-7 max-w-xl text-base leading-7 text-steel sm:text-lg sm:leading-8">
+              <p className="mt-5 max-w-xl text-[0.95rem] leading-7 text-steel sm:mt-7 sm:text-lg sm:leading-8">
                 Подбираем оборудование для дома, фитнес-клубов и бизнеса. Доставляем, монтируем и обслуживаем по всей стране.
               </p>
 
-              <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+              <div className="mt-7 flex flex-col gap-3 sm:mt-9 sm:flex-row">
                 <Link href="/catalog" className="button-primary px-7">
                   Смотреть каталог
                   <ArrowRight size={17} />
@@ -70,7 +70,7 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="mt-14 grid grid-cols-2 gap-5 border-t border-line pt-5 sm:grid-cols-3 lg:mt-10">
+            <div className="mt-10 grid grid-cols-2 gap-5 border-t border-line pt-5 sm:mt-14 sm:grid-cols-3 lg:mt-10">
               <div>
                 <span className="font-mono text-[0.58rem] uppercase tracking-[0.14em] text-steel">География</span>
                 <p className="mt-1 text-xs font-bold uppercase">Весь Узбекистан</p>
@@ -86,7 +86,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="relative min-h-[480px] overflow-hidden bg-[#d9d6ce] lg:min-h-full">
+          <div className="relative min-h-[330px] overflow-hidden bg-[#d9d6ce] sm:min-h-[430px] lg:min-h-full">
             <Image
               src="/og.png"
               alt="Склад фитнес-оборудования ZETA.UZ в Ташкенте"
@@ -119,9 +119,9 @@ export default function HomePage() {
             return (
               <div
                 key={item.label}
-                className="flex items-center gap-4 border-b border-line px-5 py-6 last:border-b-0 md:border-b-0 md:border-r md:last:border-r-0 sm:px-8"
+                className="flex items-center gap-3 border-b border-line px-4 py-4 last:border-b-0 sm:gap-4 sm:px-8 sm:py-6 md:border-b-0 md:border-r md:last:border-r-0"
               >
-                <span className="grid size-12 shrink-0 place-items-center border border-line bg-cream">
+                <span className="grid size-10 shrink-0 place-items-center border border-line bg-cream sm:size-12">
                   <Icon size={22} strokeWidth={1.6} />
                 </span>
                 <div>
@@ -135,12 +135,12 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="site-grid border-b border-line py-16 sm:py-20 lg:py-24">
+      <section className="site-grid border-b border-line py-12 sm:py-20 lg:py-24">
         <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-10">
           <div className="flex flex-col justify-between gap-7 md:flex-row md:items-end">
             <div>
               <SectionMarker index="02" label="Стартовая витрина · 3 модели" />
-              <h2 className="mt-5 max-w-4xl font-display text-[clamp(2.7rem,5vw,5.3rem)] font-semibold uppercase leading-[0.93] tracking-[-0.045em]">
+              <h2 className="mt-5 max-w-4xl font-display text-[clamp(2.4rem,5vw,5.3rem)] font-semibold uppercase leading-[0.93] tracking-[-0.045em]">
                 Товары со склада
                 <span className="block text-orange">в Ташкенте</span>
               </h2>
@@ -155,14 +155,16 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="mt-10 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <div className="-mx-4 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 md:mx-0 md:grid md:grid-cols-2 md:overflow-visible md:px-0 md:pb-0 xl:grid-cols-3">
             {products.map((product, index) => (
-              <ProductCard key={product.id} product={product} eager={index === 0} />
+              <div key={product.id} className="w-[86vw] max-w-[360px] shrink-0 snap-start md:w-auto md:max-w-none">
+                <ProductCard product={product} eager={index === 0} />
+              </div>
             ))}
           </div>
 
-          <div className="mt-8 flex justify-end">
-            <Link href="/catalog" className="button-secondary px-7">
+          <div className="mt-5 flex justify-end sm:mt-8">
+            <Link href="/catalog" className="button-secondary w-full px-7 sm:w-auto">
               Перейти в каталог
               <ArrowRight size={16} />
             </Link>

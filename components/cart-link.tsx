@@ -30,7 +30,7 @@ export function CartLink({ mobile = false }: CartLinkProps) {
     <Link
       href="/cart"
       aria-label={`Корзина, товаров: ${itemCount}`}
-      className="relative grid size-10 place-items-center border border-line transition-colors hover:border-ink hover:bg-white"
+      className="relative grid size-11 place-items-center border border-line bg-paper transition-colors hover:border-ink hover:bg-white"
     >
       <ShoppingCart size={18} strokeWidth={1.8} aria-hidden="true" />
       {itemCount > 0 ? (

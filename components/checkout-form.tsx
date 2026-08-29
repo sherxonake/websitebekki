@@ -2,10 +2,10 @@
 
 import { useState, type FormEvent } from "react";
 import { ArrowLeft, ArrowRight, Info, MapPin, PackageOpen, ShieldCheck, Truck } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/components/cart-provider";
+import { ProductMedia } from "@/components/product-media";
 import { formatPrice, getProductById, type Product } from "@/lib/products";
 
 const regions = [
@@ -40,7 +40,7 @@ function createDemoOrderId(): string {
 const fieldClassName =
   "mt-2 min-h-12 w-full border border-line bg-cream px-3 text-sm outline-none transition-colors placeholder:text-steel/65 focus:border-orange";
 const fieldLabelClassName =
-  "font-mono text-[0.58rem] font-bold uppercase tracking-[0.12em] text-steel";
+  "font-mono text-[0.7rem] font-bold uppercase tracking-[0.08em] text-steel";
 
 export function CheckoutForm() {
   const router = useRouter();
@@ -89,14 +89,38 @@ export function CheckoutForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="grid gap-5 lg:grid-cols-[1fr_390px] lg:items-start">
+    <form onSubmit={handleSubmit} className="grid gap-5 pb-24 lg:grid-cols-[1fr_390px] lg:items-start lg:pb-0">
       <div className="space-y-5">
         <div className="flex gap-3 border border-orange/50 bg-orange/5 p-4 text-sm leading-6">
           <Info size={19} className="mt-0.5 shrink-0 text-orange" aria-hidden="true" />
           <p>
-            <strong>Сейчас работает демонстрационный режим.</strong> Форма показывает весь путь заказа, но данные ещё не передаются в CRM и колл-центр.
+            <strong>Демонстрационный режим.</strong>
+            <span className="hidden sm:inline"> Форма показывает весь путь заказа, но данные ещё не передаются в CRM и колл-центр.</span>
           </p>
         </div>
+
+        <details className="group border border-line bg-paper lg:hidden">
+          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-4 [&::-webkit-details-marker]:hidden">
+            <span>
+              <span className="block font-mono text-[0.68rem] font-bold uppercase tracking-[0.09em] text-steel">Ваш заказ</span>
+              <strong className="mt-1 block font-display text-xl uppercase text-orange">{formatPrice(total)}</strong>
+            </span>
+            <span className="font-mono text-xl text-orange transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+          </summary>
+          <ul className="divide-y divide-line border-t border-line">
+            {checkoutLines.map(({ product, quantity }) => (
+              <li key={product.id} className="grid grid-cols-[64px_1fr] items-center gap-3 p-3">
+                <div className="overflow-hidden border border-line">
+                  <ProductMedia product={product} variant="thumbnail" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="font-display text-base uppercase leading-tight">{product.model}</h3>
+                  <p className="mt-1 text-xs text-steel">{quantity} × {formatPrice(product.price)}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </details>
 
         <section className="border border-line bg-paper" aria-labelledby="contact-heading">
           <div className="flex items-center gap-3 border-b border-line px-5 py-4 sm:px-7">
@@ -160,7 +184,7 @@ export function CheckoutForm() {
         </section>
       </div>
 
-      <aside className="border border-line bg-paper lg:sticky lg:top-5" aria-label="Состав заказа">
+      <aside className="hidden border border-line bg-paper lg:sticky lg:top-28 lg:block" aria-label="Состав заказа">
         <div className="border-b border-line p-5 sm:p-6">
           <span className="font-mono text-[0.58rem] font-bold uppercase tracking-[0.13em] text-orange">Ваш заказ</span>
           <h2 className="mt-2 font-display text-3xl uppercase">К доставке</h2>
@@ -168,8 +192,8 @@ export function CheckoutForm() {
         <ul className="divide-y divide-line">
           {checkoutLines.map(({ product, quantity }) => (
             <li key={product.id} className="grid grid-cols-[76px_1fr] gap-3 p-4 sm:p-5">
-              <div className="relative aspect-square overflow-hidden border border-line bg-[#ebe8df]">
-                <Image src={product.image} alt="" fill sizes="76px" className="object-contain p-1.5" />
+              <div className="overflow-hidden border border-line">
+                <ProductMedia product={product} variant="thumbnail" />
               </div>
               <div className="min-w-0">
                 <h3 className="font-display text-lg uppercase leading-tight">{product.model}</h3>
@@ -210,6 +234,19 @@ export function CheckoutForm() {
           </Link>
         </div>
       </aside>
+
+      <div className="fixed inset-x-0 bottom-0 z-[60] border-t border-ink/15 bg-paper/95 px-3 pt-3 shadow-[0_-16px_45px_rgba(30,35,38,0.14)] backdrop-blur-xl pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
+        <div className="mx-auto grid max-w-xl grid-cols-[1fr_auto] items-center gap-3">
+          <div>
+            <span className="font-mono text-[0.68rem] font-bold uppercase tracking-[0.08em] text-steel">Итого</span>
+            <strong className="mt-1 block whitespace-nowrap font-display text-base uppercase text-orange min-[380px]:text-lg">{formatPrice(total)}</strong>
+          </div>
+          <button type="submit" disabled={isSubmitting} className="button-primary min-h-12 whitespace-nowrap px-4 disabled:cursor-wait disabled:opacity-65">
+            {isSubmitting ? "Формируем…" : "Подтвердить"}
+            <ArrowRight size={16} aria-hidden="true" />
+          </button>
+        </div>
+      </div>
     </form>
   );
 }
