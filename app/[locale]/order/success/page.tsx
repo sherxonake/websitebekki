@@ -2,19 +2,25 @@ import type { Metadata } from "next";
 import { ArrowRight, Check, Info, PackageCheck, Truck } from "lucide-react";
 import Link from "next/link";
 import { SectionMarker } from "@/components/section-marker";
+import { isLocale, localeCode, localePath } from "@/i18n/config";
+import { getPrivatePageMetadata } from "@/i18n/metadata";
+import { getPageCopy } from "@/i18n/page-copy";
 
 interface SuccessSearchParams {
   id?: string | string[];
 }
 
-export const metadata: Metadata = {
-  title: "Демо-заказ создан",
-  description: "Экран подтверждения заказа ZETA.UZ.",
-  robots: {
-    index: false,
-    follow: false,
-  },
-};
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const rawLocale = (await params).locale;
+  const locale = isLocale(rawLocale) ? rawLocale : localeCode.ru;
+  const copy = getPageCopy(locale).success;
+  return getPrivatePageMetadata({
+    locale,
+    path: "/order/success",
+    title: copy.metaTitle,
+    description: copy.metaDescription,
+  });
+}
 
 function normalizeOrderId(value: string | string[] | undefined): string {
   const rawValue = Array.isArray(value) ? value[0] : value;
@@ -25,10 +31,15 @@ function normalizeOrderId(value: string | string[] | undefined): string {
 }
 
 export default async function OrderSuccessPage({
+  params,
   searchParams,
 }: {
+  params: Promise<{ locale: string }>;
   searchParams: Promise<SuccessSearchParams>;
 }) {
+  const rawLocale = (await params).locale;
+  const locale = isLocale(rawLocale) ? rawLocale : localeCode.ru;
+  const copy = getPageCopy(locale).success;
   const orderId = normalizeOrderId((await searchParams).id);
 
   return (
@@ -44,38 +55,38 @@ export default async function OrderSuccessPage({
             </div>
 
             <div className="min-w-0 flex flex-col justify-center">
-              <SectionMarker index="05" label="Демонстрационный заказ" />
+              <SectionMarker index="05" label={copy.marker} />
               <h1 className="mt-6 break-words font-display text-[clamp(3.2rem,7vw,6.3rem)] font-semibold uppercase leading-[0.86] tracking-[-0.055em]">
-                Заказ
-                <span className="block text-orange">создан</span>
+                {copy.title}
+                <span className="block text-orange">{copy.accent}</span>
               </h1>
               <p className="mt-5 font-display text-2xl uppercase">
-                Номер: <span className="text-orange">{orderId}</span>
+                {copy.number}: <span className="text-orange">{orderId}</span>
               </p>
               <p className="mt-5 max-w-xl text-sm leading-7 text-steel">
-                Это финальный экран прототипа: корзина, адрес и состав заказа прошли весь пользовательский сценарий.
+                {copy.text}
               </p>
               <div className="mt-6 flex gap-3 border border-orange/50 bg-orange/5 p-4 text-sm leading-6">
                 <Info size={19} className="mt-0.5 shrink-0 text-orange" aria-hidden="true" />
                 <p>
-                  CRM пока не подключена, поэтому заявка <strong>не отправлена менеджеру</strong>. После интеграции здесь появятся настоящий номер и уведомления колл-центра.
+                  {copy.crmBefore} <strong>{copy.crmStrong}</strong>{copy.crmAfter}
                 </p>
               </div>
               <div className="mt-7 flex min-w-0 flex-col gap-3 sm:flex-row">
-                <Link href={`/track?order=${encodeURIComponent(orderId)}`} className="button-primary min-w-0 w-full px-3 text-center whitespace-normal sm:w-auto sm:px-7">
-                  <span className="min-w-0">Посмотреть отслеживание</span>
+                <Link href={localePath(locale, `/track?order=${encodeURIComponent(orderId)}`)} className="button-primary min-w-0 w-full px-3 text-center whitespace-normal sm:w-auto sm:px-7">
+                  <span className="min-w-0">{copy.tracking}</span>
                   <ArrowRight size={16} className="shrink-0" aria-hidden="true" />
                 </Link>
-                <Link href="/catalog" className="button-secondary min-w-0 w-full px-3 text-center whitespace-normal sm:w-auto sm:px-7">Вернуться в каталог</Link>
+                <Link href={localePath(locale, "/catalog")} className="button-secondary min-w-0 w-full px-3 text-center whitespace-normal sm:w-auto sm:px-7">{copy.backCatalog}</Link>
               </div>
             </div>
           </div>
 
           <div className="grid border-t border-line md:grid-cols-3">
             {[
-              { icon: PackageCheck, title: "01 · Заявка", text: "Формируется на сайте" },
-              { icon: Truck, title: "02 · Логистика", text: "Расчёт по вашему региону" },
-              { icon: Check, title: "03 · Подтверждение", text: "После звонка менеджера" },
+              { icon: PackageCheck, ...copy.steps[0] },
+              { icon: Truck, ...copy.steps[1] },
+              { icon: Check, ...copy.steps[2] },
             ].map((step) => {
               const Icon = step.icon;
               return (

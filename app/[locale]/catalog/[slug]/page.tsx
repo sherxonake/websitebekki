@@ -14,22 +14,23 @@ import { notFound } from "next/navigation";
 import { AddToCartButton } from "@/components/add-to-cart-button";
 import { ProductCard } from "@/components/product-card";
 import { ProductMedia } from "@/components/product-media";
-import { formatPrice, getProductBySlug, products } from "@/lib/products";
+import { isLocale, localeCode, localePath } from "@/i18n/config";
+import { getPageCopy } from "@/i18n/page-copy";
+import { formatPrice, getProductBySlug, getProducts } from "@/lib/products";
 import { siteConfig } from "@/lib/site";
 
 interface ProductPageProps {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ locale: string; slug: string }>;
 }
 
-export const dynamicParams = false;
-
 export function generateStaticParams() {
-  return products.map((product) => ({ slug: product.slug }));
+  return getProducts(localeCode.ru).map((product) => ({ slug: product.slug }));
 }
 
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
-  const { slug } = await params;
-  const product = getProductBySlug(slug);
+  const { locale: rawLocale, slug } = await params;
+  const locale = isLocale(rawLocale) ? rawLocale : localeCode.ru;
+  const product = getProductBySlug(slug, locale);
   if (!product) {
     return {};
   }
@@ -39,35 +40,47 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
     title,
     description: product.summary,
     alternates: {
-      canonical: `/catalog/${product.slug}`,
+      canonical: localePath(locale, `/catalog/${product.slug}`),
+      languages: {
+        "ru-UZ": localePath(localeCode.ru, `/catalog/${product.slug}`),
+        "uz-Latn-UZ": localePath(localeCode.uz, `/catalog/${product.slug}`),
+      },
     },
     openGraph: {
       type: "website",
-      locale: "ru_UZ",
+      locale: locale === localeCode.uz ? "uz_UZ" : "ru_UZ",
       siteName: siteConfig.name,
-      url: `/catalog/${product.slug}`,
+      url: localePath(locale, `/catalog/${product.slug}`),
       title: `${title} · ZETA.UZ`,
       description: product.summary,
       images: [siteConfig.socialImage],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${title} · ZETA.UZ`,
+      description: product.summary,
+      images: [siteConfig.socialImage.url],
     },
   };
 }
 
 export default async function ProductPage({ params }: ProductPageProps) {
-  const { slug } = await params;
-  const product = getProductBySlug(slug);
+  const { locale: rawLocale, slug } = await params;
+  const locale = isLocale(rawLocale) ? rawLocale : localeCode.ru;
+  const copy = getPageCopy(locale).product;
+  const product = getProductBySlug(slug, locale);
   if (!product) {
     notFound();
   }
 
-  const relatedProducts = products.filter((item) => item.id !== product.id).slice(0, 2);
+  const relatedProducts = getProducts(locale).filter((item) => item.id !== product.id).slice(0, 2);
 
   return (
     <div className="overflow-x-clip pb-24 md:pb-0">
       <section className="border-b border-line bg-paper">
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-2 px-4 py-3 font-mono text-[0.68rem] uppercase tracking-[0.08em] text-steel sm:px-6 sm:py-4 lg:px-10">
-          <Link href="/catalog" className="inline-flex items-center gap-2 hover:text-orange">
-            <ArrowLeft size={14} aria-hidden="true" /> Каталог
+          <Link href={localePath(locale, "/catalog")} className="inline-flex items-center gap-2 hover:text-orange">
+            <ArrowLeft size={14} aria-hidden="true" /> {copy.catalog}
           </Link>
           <ChevronRight size={13} aria-hidden="true" />
           <span>{product.categoryLabel}</span>
@@ -79,7 +92,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
       <section className="site-grid border-b border-line">
         <div className="mx-auto grid max-w-[1600px] lg:grid-cols-[1.08fr_0.92fr]">
           <div className="border-line lg:border-r">
-            <ProductMedia product={product} variant="hero" eager />
+            <ProductMedia product={product} locale={locale} variant="hero" eager />
           </div>
 
           <div className="flex flex-col justify-center px-4 py-8 sm:px-8 sm:py-12 lg:px-10 lg:py-14 xl:px-14">
@@ -87,7 +100,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
               <span className="font-mono text-[0.7rem] font-bold uppercase tracking-[0.11em] text-orange">
                 {product.categoryLabel}
               </span>
-              <span className="font-mono text-[0.68rem] uppercase tracking-[0.08em] text-steel">Демо-позиция</span>
+              <span className="font-mono text-[0.68rem] uppercase tracking-[0.08em] text-steel">{copy.demo}</span>
             </div>
 
             <h1 className="mt-5 break-words font-display text-[clamp(2.75rem,6vw,6.6rem)] font-semibold uppercase leading-[0.88] tracking-[-0.05em]">
@@ -98,7 +111,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
             <div className="mt-6 border-y border-line py-5 sm:mt-8 sm:py-6">
               <p className="font-display text-[clamp(1.9rem,4vw,3.4rem)] font-semibold uppercase leading-none tracking-[-0.035em]">
-                {formatPrice(product.price)}
+                {formatPrice(product.price, locale)}
               </p>
               <p className="mt-3 flex items-center gap-2 text-xs font-semibold text-steel">
                 <span className="size-2.5 rounded-full bg-green-600" aria-hidden="true" />
@@ -119,15 +132,16 @@ export default async function ProductPage({ params }: ProductPageProps) {
               <AddToCartButton
                 productId={product.id}
                 productName={`${product.name} ${product.model}`}
+                locale={locale}
                 className="min-h-14 w-full text-sm"
               />
-              <Link href="/cart" className="button-secondary min-h-14 px-6">
-                Корзина <ArrowRight size={16} aria-hidden="true" />
+              <Link href={localePath(locale, "/cart")} className="button-secondary min-h-14 px-6">
+                {copy.cart} <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </div>
 
             <p className="mt-4 text-[0.68rem] leading-5 text-steel">
-              Цена и фактический остаток будут синхронизированы с CRM/ERP после подключения товарной базы.
+              {copy.syncNote}
             </p>
           </div>
         </div>
@@ -136,9 +150,9 @@ export default async function ProductPage({ params }: ProductPageProps) {
       <section className="border-b border-line bg-ink text-cream">
         <div className="mx-auto grid max-w-[1600px] md:grid-cols-3">
           {[
-            { icon: MapPin, title: "Склад в Ташкенте", text: "Проверяем наличие перед подтверждением" },
-            { icon: Truck, title: "По Узбекистану", text: "Доставляем в 14 регионов страны" },
-            { icon: ShieldCheck, title: "Монтаж и сервис", text: "Сопровождаем после установки" },
+            { icon: MapPin, ...copy.benefits[0] },
+            { icon: Truck, ...copy.benefits[1] },
+            { icon: ShieldCheck, ...copy.benefits[2] },
           ].map((item) => {
             const Icon = item.icon;
             return (
@@ -157,16 +171,16 @@ export default async function ProductPage({ params }: ProductPageProps) {
       <section className="bg-cream py-14 sm:py-20 lg:py-24">
         <div className="mx-auto grid max-w-[1600px] gap-10 px-4 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:px-10">
           <div>
-            <span className="font-mono text-[0.6rem] font-bold uppercase tracking-[0.14em] text-orange">О модели</span>
+            <span className="font-mono text-[0.6rem] font-bold uppercase tracking-[0.14em] text-orange">{copy.about}</span>
             <h2 className="mt-4 font-display text-[clamp(2.7rem,5vw,5.1rem)] font-semibold uppercase leading-[0.92] tracking-[-0.045em]">
-              Готова к вашей задаче
+              {copy.readyTitle}
             </h2>
             <p className="mt-6 max-w-xl text-base leading-8 text-steel">{product.description}</p>
           </div>
           <div className="border border-line bg-paper">
             <div className="flex items-center gap-3 border-b border-line px-5 py-4 sm:px-7">
               <PackageCheck size={20} className="text-orange" aria-hidden="true" />
-              <h3 className="font-display text-xl uppercase">Что входит в сопровождение</h3>
+              <h3 className="font-display text-xl uppercase">{copy.supportTitle}</h3>
             </div>
             <ul className="divide-y divide-line">
               {product.features.map((feature) => (
@@ -184,16 +198,16 @@ export default async function ProductPage({ params }: ProductPageProps) {
         <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-10">
           <div className="flex items-end justify-between gap-6">
             <div>
-              <span className="font-mono text-[0.6rem] font-bold uppercase tracking-[0.14em] text-orange">Ещё в каталоге</span>
-              <h2 className="mt-3 font-display text-4xl uppercase sm:text-5xl">Другие модели</h2>
+              <span className="font-mono text-[0.6rem] font-bold uppercase tracking-[0.14em] text-orange">{copy.moreMarker}</span>
+              <h2 className="mt-3 font-display text-4xl uppercase sm:text-5xl">{copy.otherModels}</h2>
             </div>
-            <Link href="/catalog" className="hidden text-xs font-bold uppercase tracking-[0.1em] hover:text-orange sm:inline-flex sm:items-center sm:gap-2">
-              Все товары <ArrowRight size={15} aria-hidden="true" />
+            <Link href={localePath(locale, "/catalog")} className="hidden text-xs font-bold uppercase tracking-[0.1em] hover:text-orange sm:inline-flex sm:items-center sm:gap-2">
+              {copy.allProducts} <ArrowRight size={15} aria-hidden="true" />
             </Link>
           </div>
           <div className="mt-8 grid gap-4 md:grid-cols-2">
             {relatedProducts.map((relatedProduct) => (
-              <ProductCard key={relatedProduct.id} product={relatedProduct} />
+              <ProductCard key={relatedProduct.id} product={relatedProduct} locale={locale} />
             ))}
           </div>
         </div>
@@ -206,12 +220,13 @@ export default async function ProductPage({ params }: ProductPageProps) {
               {product.model}
             </span>
             <strong className="mt-1 block whitespace-nowrap font-display text-base uppercase text-orange min-[380px]:text-lg">
-              {formatPrice(product.price)}
+              {formatPrice(product.price, locale)}
             </strong>
           </div>
           <AddToCartButton
             productId={product.id}
             productName={`${product.name} ${product.model}`}
+            locale={locale}
             compact
             announce={false}
             className="min-h-12 whitespace-nowrap"

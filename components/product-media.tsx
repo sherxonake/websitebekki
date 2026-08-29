@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { localeCode, type Locale } from "@/i18n/config";
 import type { Product } from "@/lib/products";
 
 const productMediaVariant = {
@@ -12,6 +13,7 @@ type ProductMediaVariant =
 
 interface ProductMediaProps {
   product: Product;
+  locale: Locale;
   variant?: ProductMediaVariant;
   eager?: boolean;
   className?: string;
@@ -41,8 +43,14 @@ const productScaleClassNames: Record<string, string> = {
   "zt-station-x5": "scale-[1.1] sm:scale-[1.13]",
 };
 
+const equipmentLabel = {
+  [localeCode.ru]: "ZETA · Оборудование",
+  [localeCode.uz]: "ZETA · Uskunalar",
+} as const satisfies Record<Locale, string>;
+
 export function ProductMedia({
   product,
+  locale,
   variant = productMediaVariant.card,
   eager = false,
   className = "",
@@ -74,7 +82,7 @@ export function ProductMedia({
             {product.sku}
           </span>
           <span className="absolute bottom-3 left-3 z-20 border-l-2 border-orange bg-ink/90 px-3 py-2 font-mono text-[0.62rem] font-bold uppercase tracking-[0.15em] text-cream backdrop-blur sm:bottom-5 sm:left-5">
-            ZETA · Equipment
+            {equipmentLabel[locale]}
           </span>
         </>
       ) : null}
