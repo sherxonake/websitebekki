@@ -91,7 +91,7 @@ export default function HomePage() {
               src="/og.png"
               alt="Склад фитнес-оборудования ZETA.UZ в Ташкенте"
               fill
-              priority
+              loading="eager"
               sizes="(min-width: 1600px) 864px, (min-width: 1024px) 54vw, 100vw"
               className="object-cover object-[76%_50%]"
             />
@@ -157,7 +157,7 @@ export default function HomePage() {
 
           <div className="mt-10 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {products.map((product, index) => (
-              <ProductCard key={product.id} product={product} priority={index === 0} />
+              <ProductCard key={product.id} product={product} eager={index === 0} />
             ))}
           </div>
 

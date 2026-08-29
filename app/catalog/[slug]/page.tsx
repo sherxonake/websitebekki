@@ -83,7 +83,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
               src={product.image}
               alt={product.imageAlt}
               fill
-              priority
+              loading="eager"
               sizes="(min-width: 1024px) 54vw, 100vw"
               className="object-contain p-7 sm:p-12 lg:p-16"
             />

@@ -6,10 +6,10 @@ import { formatPrice, type Product } from "@/lib/products";
 
 interface ProductCardProps {
   product: Product;
-  priority?: boolean;
+  eager?: boolean;
 }
 
-export function ProductCard({ product, priority = false }: ProductCardProps) {
+export function ProductCard({ product, eager = false }: ProductCardProps) {
   return (
     <article className="group flex min-w-0 flex-col border border-line bg-paper transition-[border-color,transform,box-shadow] duration-200 hover:-translate-y-1 hover:border-ink hover:shadow-[0_18px_50px_rgba(30,35,38,0.10)]">
       <Link
@@ -21,7 +21,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
           src={product.image}
           alt={product.imageAlt}
           fill
-          priority={priority}
+          loading={eager ? "eager" : "lazy"}
           sizes="(min-width: 1280px) 33vw, (min-width: 768px) 50vw, 100vw"
           className="object-contain p-5 transition-transform duration-300 group-hover:scale-[1.035] sm:p-7"
         />

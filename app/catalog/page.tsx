@@ -276,7 +276,7 @@ export default async function CatalogPage({
               {visibleProducts.length > 0 ? (
                 <div className="mt-6 grid gap-4 xl:grid-cols-2 2xl:grid-cols-3">
                   {visibleProducts.map((product, index) => (
-                    <ProductCard key={product.id} product={product} priority={index < 2} />
+                    <ProductCard key={product.id} product={product} eager={index < 2} />
                   ))}
                 </div>
               ) : (
