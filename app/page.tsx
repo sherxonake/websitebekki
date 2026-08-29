@@ -13,8 +13,10 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { ProductCard } from "@/components/product-card";
 import { SectionMarker } from "@/components/section-marker";
 import { equipmentGroups } from "@/lib/catalog";
+import { products } from "@/lib/products";
 
 const advantages = [
   { label: "Большой склад", note: "в Ташкенте", icon: Box },
@@ -29,6 +31,13 @@ const projectSteps = [
 ] as const;
 
 const cities = ["Ташкент", "Самарканд", "Бухара", "Фергана", "Наманган", "Андижан", "Карши", "Нукус"] as const;
+
+function catalogGroupHref(slug: string): string {
+  if (slug === "cardio" || slug === "strength") {
+    return `/catalog?category=${slug}`;
+  }
+  return "/catalog";
+}
 
 export default function HomePage() {
   return (
@@ -126,11 +135,46 @@ export default function HomePage() {
         </div>
       </section>
 
+      <section className="site-grid border-b border-line py-16 sm:py-20 lg:py-24">
+        <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-10">
+          <div className="flex flex-col justify-between gap-7 md:flex-row md:items-end">
+            <div>
+              <SectionMarker index="02" label="Стартовая витрина · 3 модели" />
+              <h2 className="mt-5 max-w-4xl font-display text-[clamp(2.7rem,5vw,5.3rem)] font-semibold uppercase leading-[0.93] tracking-[-0.045em]">
+                Товары со склада
+                <span className="block text-orange">в Ташкенте</span>
+              </h2>
+            </div>
+            <div className="max-w-md">
+              <p className="text-sm leading-6 text-steel">
+                Первые модели уже можно открыть, добавить в корзину и провести через весь путь оформления заказа.
+              </p>
+              <p className="mt-3 font-mono text-[0.58rem] uppercase leading-5 tracking-[0.11em] text-orange">
+                Демо-данные · цены и наличие подтвердим по базе склада
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-10 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {products.map((product, index) => (
+              <ProductCard key={product.id} product={product} priority={index === 0} />
+            ))}
+          </div>
+
+          <div className="mt-8 flex justify-end">
+            <Link href="/catalog" className="button-secondary px-7">
+              Перейти в каталог
+              <ArrowRight size={16} />
+            </Link>
+          </div>
+        </div>
+      </section>
+
       <section id="catalog" className="site-grid border-b border-line py-16 sm:py-20 lg:py-28">
         <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-10">
           <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
             <div>
-              <SectionMarker index="02" label="Основные направления" />
+              <SectionMarker index="03" label="Основные направления" />
               <h2 className="mt-5 max-w-3xl font-display text-[clamp(2.8rem,5vw,5.2rem)] font-semibold uppercase leading-[0.94] tracking-[-0.045em]">
                 Оборудование под вашу задачу
               </h2>
@@ -147,7 +191,7 @@ export default function HomePage() {
               return (
                 <Link
                   key={group.slug}
-                  href={`/catalog#${group.slug}`}
+                  href={catalogGroupHref(group.slug)}
                   className="group relative min-h-[330px] overflow-hidden border-b border-r border-line bg-paper p-6 transition-colors hover:bg-white sm:p-8"
                 >
                   <span className="font-mono text-[0.62rem] font-semibold tracking-[0.16em] text-orange">{group.code}</span>
@@ -175,7 +219,7 @@ export default function HomePage() {
         <div className="absolute inset-0 opacity-[0.08] site-grid" />
         <div className="relative mx-auto grid max-w-[1600px] lg:grid-cols-[0.9fr_1.1fr]">
           <div className="border-b border-white/15 px-4 py-16 sm:px-6 lg:border-b-0 lg:border-r lg:px-10 lg:py-24">
-            <SectionMarker index="03" label="Для бизнеса" inverse />
+            <SectionMarker index="04" label="Для бизнеса" inverse />
             <h2 className="mt-6 max-w-2xl font-display text-[clamp(3rem,6vw,6.4rem)] font-semibold uppercase leading-[0.9] tracking-[-0.05em]">
               Оснащение залов
               <span className="block text-orange-bright">под ключ</span>
@@ -212,7 +256,7 @@ export default function HomePage() {
       <section id="delivery" className="border-b border-line bg-paper py-16 sm:py-20 lg:py-28">
         <div className="mx-auto grid max-w-[1600px] gap-12 px-4 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-end lg:px-10">
           <div>
-            <SectionMarker index="04" label="Республика · 14 регионов" />
+            <SectionMarker index="05" label="Республика · 14 регионов" />
             <h2 className="mt-6 font-display text-[clamp(3rem,5.8vw,6.2rem)] font-semibold uppercase leading-[0.91] tracking-[-0.05em]">
               Из Ташкента —
               <span className="block text-orange">по всей стране</span>
@@ -251,7 +295,7 @@ export default function HomePage() {
                 <span className="grid size-12 place-items-center border border-line bg-cream text-orange">
                   <ShieldCheck size={24} strokeWidth={1.5} />
                 </span>
-                <SectionMarker index="05" label="Сервис и поддержка" />
+                <SectionMarker index="06" label="Сервис и поддержка" />
               </div>
               <h2 className="mt-8 max-w-4xl break-words font-display text-[clamp(2.2rem,5vw,5.2rem)] font-semibold uppercase leading-[0.93] tracking-[-0.045em]">
                 Оборудование должно работать. Мы остаёмся рядом.

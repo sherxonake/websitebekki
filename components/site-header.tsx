@@ -1,6 +1,7 @@
 import { ArrowUpRight, LayoutGrid, Menu } from "lucide-react";
 import Link from "next/link";
 import { BrandMark } from "@/components/brand-mark";
+import { CartLink } from "@/components/cart-link";
 
 const navigation = [
   { href: "/catalog", label: "Каталог" },
@@ -43,6 +44,7 @@ export function SiteHeader() {
           >
             <LayoutGrid size={18} strokeWidth={1.8} />
           </Link>
+          <CartLink />
           <span className="px-2 font-mono text-[0.65rem] font-semibold tracking-[0.12em] text-steel">
             RU&nbsp; / &nbsp;UZ
           </span>
@@ -52,29 +54,33 @@ export function SiteHeader() {
           </Link>
         </div>
 
-        <details className="group relative lg:hidden">
-          <summary className="grid size-10 cursor-pointer list-none place-items-center border border-line [&::-webkit-details-marker]:hidden">
-            <Menu size={20} />
-            <span className="sr-only">Открыть меню</span>
-          </summary>
-          <div className="absolute right-0 top-12 w-[min(88vw,320px)] border border-line bg-cream p-5 shadow-[0_18px_60px_rgba(30,35,38,0.14)]">
-            <nav className="flex flex-col" aria-label="Мобильная навигация">
-              {navigation.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="border-b border-line py-4 font-display text-xl uppercase"
-                >
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
-            <Link href="/catalog" className="button-primary mt-5 w-full">
-              Открыть каталог
-              <ArrowUpRight size={16} />
-            </Link>
-          </div>
-        </details>
+        <div className="flex items-center gap-2 lg:hidden">
+          <CartLink />
+          <details className="group relative">
+            <summary className="grid size-10 cursor-pointer list-none place-items-center border border-line [&::-webkit-details-marker]:hidden">
+              <Menu size={20} />
+              <span className="sr-only">Открыть меню</span>
+            </summary>
+            <div className="absolute right-0 top-12 w-[min(88vw,320px)] border border-line bg-cream p-5 shadow-[0_18px_60px_rgba(30,35,38,0.14)]">
+              <nav className="flex flex-col" aria-label="Мобильная навигация">
+                {navigation.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className="border-b border-line py-4 font-display text-xl uppercase"
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </nav>
+              <Link href="/catalog" className="button-primary mt-5 w-full">
+                Открыть каталог
+                <ArrowUpRight size={16} />
+              </Link>
+              <CartLink mobile />
+            </div>
+          </details>
+        </div>
       </div>
     </header>
   );
