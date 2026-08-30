@@ -12,6 +12,16 @@
 .DS_Store
 *.pem
 
+# catalog import inputs and generated internal review data
+/.local-data/
+/catalog-inputs/
+/catalog-review-temp/
+*.supplier.xlsx
+/Cleaned_Products.xlsx
+/Samsung*.xlsx
+/KARCHER*.xlsx
+/Karcher*.xlsx
+
 # debug
 npm-debug.log*
 yarn-debug.log*
