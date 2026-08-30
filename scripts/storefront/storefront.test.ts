@@ -1,10 +1,15 @@
 import assert from "node:assert/strict";
-import { readFile, rm } from "node:fs/promises";
+import { spawnSync } from "node:child_process";
+import { access, readFile, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
+import { NextRequest } from "next/server";
 
+import ruDictionary from "../../i18n/dictionaries/ru";
+import uzDictionary from "../../i18n/dictionaries/uz";
 import { PUBLISH_STATUS } from "../../lib/catalog-domain/types";
+import { siteConfig } from "../../lib/site";
 import { createStorefrontRepository } from "../../lib/storefront/repository-core";
 import {
   STOREFRONT_SNAPSHOT_COUNT,
@@ -23,11 +28,42 @@ import {
   STOREFRONT_EXPORT_SOURCE,
   exportStorefrontSnapshot,
 } from "../catalog/export-storefront";
+import { isLocaleNeutralMetadataPath, proxy } from "../../proxy";
 
 const TRACKED_SNAPSHOT_PATH = path.resolve(
   process.cwd(),
   "data/catalog/storefront-preview.json",
 );
+
+const LEGACY_PRODUCT_ARTIFACTS = [
+  "public/og.png",
+  "public/products/zeta-ellipse-e8-v2.png",
+  "public/products/zeta-ellipse-e8.png",
+  "public/products/zeta-run-pro-v2.png",
+  "public/products/zeta-run-pro.png",
+  "public/products/zeta-station-x5-v2.png",
+  "public/products/zeta-station-x5.png",
+  "lib/products.ts",
+  "components/product-media.tsx",
+  "docs/product-image-prompts.md",
+  "docs/product-image-v2-prompts.md",
+] as const;
+
+const LEGACY_RUNTIME_MARKERS = [
+  "/og.png",
+  "/products/zeta-",
+  "zt-run-pro",
+  "zt-ellipse-e8",
+  "zt-station-x5",
+  "ZETA RUN PRO",
+  "ZETA ELLIPSE E8",
+  "ZETA STATION X5",
+  "24_900_000",
+  "18_500_000",
+  "32_900_000",
+] as const;
+
+const RUNTIME_SOURCE_EXTENSIONS = new Set([".css", ".js", ".jsx", ".ts", ".tsx"]);
 
 const PRODUCT_DTO_FIELDS = [
   "brand",
@@ -51,6 +87,23 @@ async function readJson(filePath: string): Promise<unknown> {
   return JSON.parse(await readFile(filePath, "utf8")) as unknown;
 }
 
+async function listRuntimeSourceFiles(directoryPath: string): Promise<string[]> {
+  const entries = await readdir(directoryPath, { withFileTypes: true });
+  const nestedFiles = await Promise.all(
+    entries.map(async (entry) => {
+      const entryPath = path.join(directoryPath, entry.name);
+
+      if (entry.isDirectory()) {
+        return listRuntimeSourceFiles(entryPath);
+      }
+
+      return RUNTIME_SOURCE_EXTENSIONS.has(path.extname(entry.name)) ? [entryPath] : [];
+    }),
+  );
+
+  return nestedFiles.flat();
+}
+
 test("tracked snapshot contains exactly 75 strict blocked rows", async () => {
   const parsed = parseStorefrontSnapshot(await readJson(TRACKED_SNAPSHOT_PATH));
   assert.equal(parsed.length, STOREFRONT_SNAPSHOT_COUNT);
@@ -61,6 +114,230 @@ test("tracked snapshot contains exactly 75 strict blocked rows", async () => {
   );
   for (const product of parsed) {
     assert.deepEqual(Object.keys(product).sort(), [...STOREFRONT_SNAPSHOT_FIELDS].sort());
+  }
+});
+
+test("social image metadata uses the neutral generated ZETA endpoint", async () => {
+  const imageSource = await readFile(
+    path.resolve(process.cwd(), "app/opengraph-image.tsx"),
+    "utf8",
+  );
+  const localeLayoutSource = await readFile(
+    path.resolve(process.cwd(), "app/[locale]/layout.tsx"),
+    "utf8",
+  );
+  const metadataSource = await readFile(
+    path.resolve(process.cwd(), "i18n/metadata.ts"),
+    "utf8",
+  );
+  const globalNotFoundSource = await readFile(
+    path.resolve(process.cwd(), "app/global-not-found.tsx"),
+    "utf8",
+  );
+  const [
+    homeSource,
+    catalogSource,
+    productSource,
+    cartSource,
+    checkoutSource,
+    successSource,
+    trackSource,
+  ] = await Promise.all(
+    [
+      "app/[locale]/(storefront)/page.tsx",
+      "app/[locale]/(storefront)/catalog/page.tsx",
+      "app/[locale]/(storefront)/catalog/[slug]/page.tsx",
+      "app/[locale]/(storefront)/cart/page.tsx",
+      "app/[locale]/(storefront)/checkout/page.tsx",
+      "app/[locale]/(storefront)/order/success/page.tsx",
+      "app/[locale]/(storefront)/track/page.tsx",
+    ].map((relativePath) =>
+      readFile(path.resolve(process.cwd(), relativePath), "utf8"),
+    ),
+  );
+
+  assert.deepEqual(siteConfig.socialImage, {
+    url: "/opengraph-image",
+    width: 1200,
+    height: 630,
+    alt: "ZETA.UZ — техника для дома и бизнеса",
+  });
+  assert.equal(
+    ruDictionary.common.socialImageAlt,
+    "ZETA.UZ — техника для дома и бизнеса",
+  );
+  assert.equal(
+    uzDictionary.common.socialImageAlt,
+    "ZETA.UZ — uy va biznes uchun texnika",
+  );
+  assert.doesNotMatch(
+    `${ruDictionary.common.socialImageAlt} ${uzDictionary.common.socialImageAlt}`,
+    /warehouse|склад|ombor|stock|inventory|в наличии|mavjud/i,
+  );
+
+  assert.match(imageSource, /import \{ ImageResponse \} from "next\/og"/);
+  assert.match(imageSource, /width: 1200/);
+  assert.match(imageSource, /height: 630/);
+  assert.match(imageSource, /export const contentType = "image\/png"/);
+  assert.match(imageSource, /#f4f0e7/);
+  assert.match(imageSource, /#171c1f/);
+  assert.match(imageSource, /#ff4b13/);
+  assert.doesNotMatch(
+    imageSource,
+    /https?:|<img|fetch\(|warehouse|склад|ombor|stock|inventory|в наличии|mavjud|treadmill|беговая|yugurish|samsung|kärcher|toshiba/i,
+  );
+  assert.match(
+    localeLayoutSource,
+    /const socialImage = getSocialImageMetadata\(dictionary\.common\.socialImageAlt\)/,
+  );
+  assert.equal(
+    (localeLayoutSource.match(/images: \[socialImage\]/g) ?? []).length,
+    2,
+    "locale layout must use the same localized image object for Open Graph and Twitter",
+  );
+  assert.match(
+    metadataSource,
+    /const socialImage = getSocialImageMetadata\(dictionary\.common\.socialImageAlt\)/,
+  );
+  assert.equal(
+    (metadataSource.match(/images: \[socialImage\]/g) ?? []).length,
+    2,
+    "private metadata must use the same localized image object for Open Graph and Twitter",
+  );
+  assert.doesNotMatch(
+    `${localeLayoutSource}\n${metadataSource}`,
+    /images: \[siteConfig\.socialImage\.url\]/,
+  );
+  assert.match(localeLayoutSource, /metadataBase: getSiteUrl\(\)/);
+  assert.match(globalNotFoundSource, /metadataBase: getSiteUrl\(\)/);
+
+  for (const [route, source] of [
+    ["/", homeSource],
+    ["/catalog", catalogSource],
+    ["/catalog/[slug]", productSource],
+  ] as const) {
+    assert.doesNotMatch(
+      source,
+      /\b(?:openGraph|twitter)\s*:/,
+      `${route} must inherit localized social images from the locale layout`,
+    );
+  }
+  for (const [route, source, pathExpression] of [
+    ["/cart", cartSource, /path: "\/cart"/],
+    ["/checkout", checkoutSource, /path: "\/checkout"/],
+    ["/order/success", successSource, /path: "\/order\/success"/],
+    ["/track", trackSource, /path: "\/track"/],
+  ] as const) {
+    assert.match(source, /getPrivatePageMetadata/);
+    assert.match(source, pathExpression, `${route} must use its private metadata path`);
+  }
+
+  const metadataRuntimeCheck = spawnSync(
+    process.execPath,
+    [
+      "--conditions=react-server",
+      "--import",
+      "tsx",
+      "--input-type=module",
+      "--eval",
+      `
+        const { getPrivatePageMetadata, getSocialImageMetadata } = await import("./i18n/metadata.ts");
+        const inheritedPaths = ["/", "/catalog", "/catalog/[slug]"];
+        const privatePaths = ["/cart", "/checkout", "/order/success", "/track"];
+        const rows = [];
+        for (const locale of ["ru", "uz"]) {
+          const dictionaryExport = (await import("./i18n/dictionaries/" + locale + ".ts")).default;
+          const dictionary = dictionaryExport.default ?? dictionaryExport;
+          const inheritedImage = getSocialImageMetadata(dictionary.common.socialImageAlt);
+          for (const route of inheritedPaths) {
+            rows.push({ locale, route, openGraphImages: [inheritedImage], twitterImages: [inheritedImage] });
+          }
+          for (const route of privatePaths) {
+            const metadata = await getPrivatePageMetadata({ locale, path: route, title: "Test", description: "Test" });
+            rows.push({
+              locale,
+              route,
+              openGraphImages: metadata.openGraph?.images,
+              twitterImages: metadata.twitter?.images,
+            });
+          }
+        }
+        process.stdout.write(JSON.stringify(rows));
+      `,
+    ],
+    {
+      cwd: process.cwd(),
+      encoding: "utf8",
+      env: {
+        ...process.env,
+        NODE_PATH: path.resolve(process.cwd(), "node_modules/next/dist/compiled"),
+      },
+    },
+  );
+  assert.equal(metadataRuntimeCheck.status, 0, metadataRuntimeCheck.stderr);
+  const metadataRows = JSON.parse(metadataRuntimeCheck.stdout) as Array<{
+    locale: string;
+    route: string;
+    openGraphImages: unknown;
+    twitterImages: unknown;
+  }>;
+  assert.equal(metadataRows.length, 14);
+  for (const row of metadataRows) {
+    assert.ok(row.locale === "ru" || row.locale === "uz");
+    const expectedAlt =
+      row.locale === "ru"
+        ? ruDictionary.common.socialImageAlt
+        : uzDictionary.common.socialImageAlt;
+    const expectedImages = [{ ...siteConfig.socialImage, alt: expectedAlt }];
+    assert.deepEqual(
+      row.openGraphImages,
+      expectedImages,
+      `${row.locale}${row.route} Open Graph alt must match its locale dictionary`,
+    );
+    assert.deepEqual(
+      row.twitterImages,
+      expectedImages,
+      `${row.locale}${row.route} Twitter alt must match its locale dictionary`,
+    );
+  }
+
+  assert.equal(isLocaleNeutralMetadataPath("/opengraph-image"), true);
+  assert.equal(isLocaleNeutralMetadataPath("/opengraph-image-tools"), false);
+  assert.equal(isLocaleNeutralMetadataPath("/ru/opengraph-image"), false);
+  const metadataResponse = proxy(
+    new NextRequest("https://zeta.uz/opengraph-image"),
+  );
+  assert.equal(metadataResponse.status, 200);
+  assert.equal(metadataResponse.headers.get("location"), null);
+  assert.equal(metadataResponse.headers.get("set-cookie"), null);
+});
+
+test("legacy fabricated product fixture is absent from runtime and public paths", async () => {
+  for (const relativePath of LEGACY_PRODUCT_ARTIFACTS) {
+    await assert.rejects(
+      access(path.resolve(process.cwd(), relativePath)),
+      (error: unknown) => (error as NodeJS.ErrnoException).code === "ENOENT",
+      `${relativePath} must stay deleted`,
+    );
+  }
+
+  const runtimeFiles = (
+    await Promise.all(
+      ["app", "components", "lib"].map((directory) =>
+        listRuntimeSourceFiles(path.resolve(process.cwd(), directory)),
+      ),
+    )
+  ).flat();
+  const runtimeSource = (
+    await Promise.all(runtimeFiles.map((filePath) => readFile(filePath, "utf8")))
+  ).join("\n");
+
+  for (const marker of LEGACY_RUNTIME_MARKERS) {
+    assert.equal(
+      runtimeSource.includes(marker),
+      false,
+      `legacy runtime marker must stay absent: ${marker}`,
+    );
   }
 });
 

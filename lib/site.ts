@@ -5,10 +5,10 @@ export const siteConfig = {
     "Бытовая и профессиональная техника. Большой склад в Ташкенте и поставки по всему Узбекистану.",
   socialDescription: "Большой склад в Ташкенте. Подбор техники для дома и бизнеса по всей стране.",
   socialImage: {
-    url: "/og.png",
-    width: 1731,
-    height: 909,
-    alt: "ZETA.UZ — техника со склада в Ташкенте",
+    url: "/opengraph-image",
+    width: 1200,
+    height: 630,
+    alt: "ZETA.UZ — техника для дома и бизнеса",
   },
 } as const;
 

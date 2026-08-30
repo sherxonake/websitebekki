@@ -63,19 +63,22 @@ ZETA.UZ следует развивать не как «сайт тренажё�
 - Стек: Next.js 16.3.3, React 19.2.8, TypeScript 5.9.3, Tailwind CSS 4.3.3.
 - Текущая версия успешно проходит `lint`, `typecheck` и production build; генерирует 23 статические страницы.
 - Сайт имеет хорошие RU/UZ-Latin маршруты, локализованные metadata и sitemap.
-- В каталоге только три жёстко заданных демонстрационных спортивных товара.
+- Публичная витрина читает безопасный snapshot из 75 заблокированных товарных кандидатов без цен, остатков и изображений поставщиков.
 - Корзина хранится только в браузере, заказ не сохраняется, tracking статичен, backend/DB/auth/API отсутствуют.
 
 Ключевые доказательства в коде:
 
-- статический каталог: [`lib/products.ts`](../lib/products.ts#L3);
+- безопасный snapshot витрины: [`data/catalog/storefront-preview.json`](../data/catalog/storefront-preview.json);
+- server-only repository каталога: [`lib/storefront/repository.ts`](../lib/storefront/repository.ts#L1);
 - спортивная таксономия: [`lib/catalog.ts`](../lib/catalog.ts#L26);
 - browser-only корзина: [`components/cart-provider.tsx`](../components/cart-provider.tsx#L60);
 - сообщение о неподключённой CRM: [`components/checkout-form.tsx`](../components/checkout-form.tsx#L92);
 - демо-создание заказа: [`components/checkout-form.tsx`](../components/checkout-form.tsx#L198);
-- статический tracking: [`app/[locale]/track/page.tsx`](../app/[locale]/track/page.tsx#L43);
+- статический tracking: [`app/[locale]/(storefront)/track/page.tsx`](../app/%5Blocale%5D/%28storefront%29/track/page.tsx#L43);
 - конфигурация локалей: [`i18n/config.ts`](../i18n/config.ts#L1);
 - отсутствие commerce/backend SDK: [`package.json`](../package.json#L12).
+
+Старый fixture из трёх вымышленных ZETA-тренажёров, его UI-компонент, AI-изображения и prompt-документы удалены: они не являются источником товарной правды и не должны возвращаться в runtime или `public/`.
 
 ### 2.2 Товарные файлы Бекзода
 
@@ -390,7 +393,7 @@ packages/
   config/            # lint, tsconfig, test config
 ```
 
-До этого допустимо оставить текущий `website/` и добавить внутри `lib/domain`, `lib/repositories`, `integrations`, `app/api`, migrations и tests. Главное — не превращать `lib/products.ts` в файл из 887 товаров: он уже импортируется Client Components и раздует browser bundle.
+До этого допустимо оставить текущий `website/` и добавить внутри `lib/domain`, `lib/repositories`, `integrations`, `app/api`, migrations и tests. Текущую границу нужно сохранить: полный snapshot остаётся за server-only repository, а Client Components получают только минимальные DTO и не раздувают browser bundle.
 
 ### 6.4 Базовые нефункциональные требования
 
@@ -670,7 +673,7 @@ Courier/installer app — следующая ступень: route, slot, call, 
 - `Cleaned_Products.xlsx`, `Sheet1!A1:D683`;
 - `Samsung 250826.xlsx`, все листы, стартовый master `Лист2!B2:D97`;
 - `KARCHER 23082026.xlsx`, особенно `Лист2!B7:J72`;
-- текущая модель: `website/lib/products.ts:15–36` — только как список недостатков, не как целевая schema.
+- текущий безопасный контракт кандидата: `website/data/catalog/storefront-preview.json` и `website/lib/storefront/snapshot.ts` — без коммерческих полей и только как staging-вход, не как целевая commerce schema.
 
 **Проверка**
 

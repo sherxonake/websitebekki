@@ -12,7 +12,8 @@
     "catalog:check": "tsx scripts/catalog/cli.ts check",
     "catalog:test": "tsx --test scripts/catalog/catalog.test.ts",
     "storefront:export": "tsx scripts/catalog/export-storefront.ts",
-    "storefront:test": "tsx --test scripts/storefront/storefront.test.ts"
+    "storefront:test": "tsx --test scripts/storefront/storefront.test.ts",
+    "backoffice:test": "node -e \"const { readdirSync } = require('node:fs'); const { resolve } = require('node:path'); const { spawnSync } = require('node:child_process'); const tests = readdirSync('scripts/backoffice').filter((file) => file.endsWith('.test.ts')).sort().map((file) => 'scripts/backoffice/' + file); const result = spawnSync(process.execPath, ['--conditions=react-server', '--import', 'tsx', '--test', ...tests], { stdio: 'inherit', env: { ...process.env, NODE_PATH: resolve('node_modules/next/dist/compiled') } }); process.exit(result.status ?? 1);\""
   },
   "dependencies": {
     "lucide-react": "1.37.0",

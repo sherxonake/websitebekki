@@ -51,7 +51,7 @@ const dictionary = {
       "Samsung, Kärcher va Toshiba maishiy hamda professional texnikasi. Toshkentdagi katta ombor, O‘zbekiston bo‘ylab mijozlar va biznes uchun ta’minot.",
     socialDescription:
       "Toshkentdagi katta ombor. Butun mamlakat bo‘ylab uy va biznes uchun texnika tanlovi.",
-    socialImageAlt: "ZETA.UZ — Toshkent omboridagi texnika",
+    socialImageAlt: "ZETA.UZ — uy va biznes uchun texnika",
     keywords: [
       "O‘zbekistonda maishiy texnika",
       "Toshkent Samsung texnikasi",
