@@ -1,18 +1,21 @@
 export interface NavigationDictionary {
   catalog: string;
+  appliances: string;
+  cleaning: string;
   business: string;
-  delivery: string;
-  service: string;
+  warehouse: string;
+  sport: string;
 }
 
 export interface HeaderDictionary {
   warehouse: string;
-  nationwideDelivery: string;
-  onlineCatalog: string;
+  nationwideSupply: string;
+  stagingCatalog: string;
   primaryNavigationLabel: string;
   mobileNavigationLabel: string;
   openCatalogLabel: string;
   openMenuLabel: string;
+  closeMenuLabel: string;
   catalogCta: string;
   languageSwitcherLabel: string;
   switchToRussian: string;
@@ -27,6 +30,7 @@ export interface FooterDictionary {
   selectEquipment: string;
   location: string;
   nationwideWork: string;
+  stagingNotice: string;
   navigation: NavigationDictionary;
 }
 
@@ -34,8 +38,7 @@ export interface CommonDictionary {
   home: string;
   homeAriaLabel: string;
   catalog: string;
-  cart: string;
-  currencySuffix: string;
+  selection: string;
   siteTitle: string;
   siteDescription: string;
   socialDescription: string;

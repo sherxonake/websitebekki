@@ -1,85 +1,81 @@
-import { ArrowUpRight, MapPin } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { AddToCartButton } from "@/components/add-to-cart-button";
-import { ProductMedia } from "@/components/product-media";
+import { ProductStage } from "@/components/product-stage";
 import { localeCode, localePath, type Locale } from "@/i18n/config";
-import { formatPrice, type Product } from "@/lib/products";
+import type { StorefrontProductDto } from "@/lib/storefront/repository";
 
 interface ProductCardProps {
-  product: Product;
+  product: StorefrontProductDto;
   locale: Locale;
-  eager?: boolean;
+  index?: number;
 }
 
 interface ProductCardCopy {
-  city: string;
+  preview: string;
+  status: string;
   details: string;
 }
 
 const productCardCopy = {
   [localeCode.ru]: {
-    city: "Ташкент",
+    preview: "Предпросмотр",
+    status: "Цена и наличие уточняются",
     details: "Подробнее",
   },
   [localeCode.uz]: {
-    city: "Toshkent",
+    preview: "Ko‘rib chiqish",
+    status: "Narx va mavjudlik aniqlanmoqda",
     details: "Batafsil",
   },
-} satisfies Record<Locale, ProductCardCopy>;
+} as const satisfies Record<Locale, ProductCardCopy>;
 
-export function ProductCard({ product, locale, eager = false }: ProductCardProps) {
+export function ProductCard({ product, locale, index = 0 }: ProductCardProps) {
   const copy = productCardCopy[locale];
   const productHref = localePath(locale, `/catalog/${product.slug}`);
+  const categoryName = locale === localeCode.ru
+    ? product.categoryNameRu
+    : product.categoryNameUzLatn;
 
   return (
-    <article className="group flex min-w-0 flex-col overflow-hidden border border-line bg-paper shadow-[0_1px_0_rgba(30,35,38,0.04)] transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-1 hover:border-ink/70 hover:shadow-[0_22px_60px_rgba(30,35,38,0.12)]">
-      <Link
-        href={productHref}
-        className="block border-b border-line"
-        aria-label={`${product.name} ${product.model}`}
-      >
-        <ProductMedia product={product} locale={locale} eager={eager} />
+    <article className="group relative flex min-w-0 flex-col border border-line bg-paper transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-1 hover:border-ink hover:shadow-[18px_22px_0_rgba(30,35,38,.08)]">
+      <div className="absolute -left-px -top-6 z-20 font-mono text-[0.58rem] font-bold tracking-[0.12em] text-steel">
+        {String(index + 1).padStart(2, "0")} / {product.brand.toUpperCase()}
+      </div>
+      <Link href={productHref} className="block border-b border-line" aria-label={`${product.brand} ${product.model}`}>
+        <ProductStage
+          brand={product.brand}
+          model={product.model}
+          categoryId={product.categoryId}
+          categoryName={categoryName}
+          compact
+        />
       </Link>
 
-      <div className="flex flex-1 flex-col p-4 sm:p-5">
-        <div className="flex items-center justify-between gap-3 font-mono text-[0.7rem] uppercase tracking-[0.1em] text-steel">
-          <span>{product.categoryLabel}</span>
-          <span className="flex items-center gap-1.5 text-ink">
-            <MapPin size={12} className="text-orange" aria-hidden="true" />
-            {copy.city}
-          </span>
+      <div className="flex flex-1 flex-col p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[0.6rem] font-bold uppercase tracking-[0.12em] text-steel">
+          <span>{categoryName}</span>
+          <span className="border border-orange/35 px-2 py-1 text-orange">{copy.preview}</span>
         </div>
-
-        <div className="mt-4">
-          <h3 className="font-display text-[1.75rem] uppercase leading-[0.98] tracking-[-0.03em] sm:text-[2rem]">
-            {product.name}
-            <span className="mt-1.5 block text-orange">{product.model}</span>
-          </h3>
-        </div>
-        <p className="mt-3 line-clamp-2 text-sm leading-6 text-steel">{product.summary}</p>
-
-        <div className="mt-auto pt-5">
-          <p className="font-display text-[1.65rem] font-semibold uppercase tracking-[-0.025em] sm:text-3xl">
-            {formatPrice(product.price, locale)}
-          </p>
-          <p className="mt-2 flex items-center gap-2 text-[0.72rem] font-semibold text-steel">
-            <span className="size-2 rounded-full bg-green-600" aria-hidden="true" />
-            {product.stockLabel}
-          </p>
-
-          <div className="mt-4 grid gap-2 min-[380px]:grid-cols-[1fr_auto]">
-            <Link href={productHref} className="button-secondary px-4">
-              {copy.details}
-              <ArrowUpRight size={15} aria-hidden="true" />
-            </Link>
-            <AddToCartButton
-              productId={product.id}
-              productName={`${product.name} ${product.model}`}
-              locale={locale}
-              compact
-              className="w-full sm:w-auto"
-            />
-          </div>
+        <h3 className="mt-5 font-display text-[2rem] font-semibold uppercase leading-[0.94] tracking-[-0.035em] sm:text-[2.35rem]">
+          <span className="block text-[0.72em] text-steel">{product.brand}</span>
+          <span className="mt-1 block break-words">{product.model}</span>
+        </h3>
+        <p className="mt-5 border-l-2 border-orange pl-3 text-xs font-semibold leading-5 text-steel">
+          {copy.status}
+        </p>
+        <div className="mt-auto grid gap-2 pt-6 min-[420px]:grid-cols-[1fr_auto]">
+          <Link href={productHref} className="button-secondary min-h-12 px-4">
+            {copy.details}
+            <ArrowUpRight size={15} aria-hidden="true" />
+          </Link>
+          <AddToCartButton
+            productId={product.id}
+            productName={`${product.brand} ${product.model}`}
+            locale={locale}
+            compact
+            className="min-h-12 w-full"
+          />
         </div>
       </div>
     </article>

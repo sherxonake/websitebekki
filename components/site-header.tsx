@@ -1,8 +1,9 @@
-import { ArrowUpRight, LayoutGrid, Menu } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { BrandMark } from "@/components/brand-mark";
 import { CartLink } from "@/components/cart-link";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { MobileMenu } from "@/components/mobile-menu";
 import type {
   CommonDictionary,
   HeaderDictionary,
@@ -23,9 +24,10 @@ interface HeaderNavigationItem {
 export function SiteHeader({ locale, dictionary, common }: SiteHeaderProps) {
   const navigation: readonly HeaderNavigationItem[] = [
     { href: localePath(locale, "/catalog"), label: dictionary.navigation.catalog },
+    { href: localePath(locale, "/catalog?department=dept-appliances"), label: dictionary.navigation.appliances },
+    { href: localePath(locale, "/catalog?department=dept-cleaning-care"), label: dictionary.navigation.cleaning },
     { href: localePath(locale, "/#business"), label: dictionary.navigation.business },
-    { href: localePath(locale, "/#delivery"), label: dictionary.navigation.delivery },
-    { href: localePath(locale, "/#service"), label: dictionary.navigation.service },
+    { href: localePath(locale, "/catalog?department=dept-sport-fitness"), label: dictionary.navigation.sport },
   ];
   const catalogHref = localePath(locale, "/catalog");
 
@@ -34,8 +36,8 @@ export function SiteHeader({ locale, dictionary, common }: SiteHeaderProps) {
       <div className="border-b border-line/80 bg-ink text-cream">
         <div className="mx-auto flex h-8 max-w-[1600px] items-center justify-center px-4 font-mono text-[0.66rem] uppercase tracking-[0.1em] sm:justify-between sm:px-6 lg:px-10">
           <span className="hidden sm:block">{dictionary.warehouse}</span>
-          <span className="text-cream/80">{dictionary.nationwideDelivery}</span>
-          <span className="hidden text-orange-bright sm:block">{dictionary.onlineCatalog}</span>
+          <span className="text-cream/80">{dictionary.nationwideSupply}</span>
+          <span className="hidden text-orange-bright sm:block">{dictionary.stagingCatalog}</span>
         </div>
       </div>
 
@@ -58,63 +60,22 @@ export function SiteHeader({ locale, dictionary, common }: SiteHeaderProps) {
         </nav>
 
         <div className="hidden items-center gap-3 lg:flex">
-          <Link
-            href={catalogHref}
-            aria-label={dictionary.openCatalogLabel}
-            className="grid size-10 place-items-center border border-line transition-colors hover:border-ink hover:bg-white"
-          >
-            <LayoutGrid size={18} strokeWidth={1.8} aria-hidden="true" />
-          </Link>
-          <CartLink locale={locale} label={common.cart} />
+          <CartLink locale={locale} label={common.selection} />
           <LanguageSwitcher
             locale={locale}
             label={dictionary.languageSwitcherLabel}
             switchToRussianLabel={dictionary.switchToRussian}
             switchToUzbekLabel={dictionary.switchToUzbek}
           />
-          <Link href={catalogHref} className="button-primary h-10 px-5 text-[0.7rem]">
+          <Link href={catalogHref} className="button-primary min-h-11 px-5 text-[0.7rem]">
             {dictionary.catalogCta}
             <ArrowUpRight size={15} aria-hidden="true" />
           </Link>
         </div>
 
         <div className="flex items-center gap-2 lg:hidden">
-          <CartLink locale={locale} label={common.cart} />
-          <details className="group relative">
-            <summary className="grid size-11 cursor-pointer list-none place-items-center border border-line bg-paper [&::-webkit-details-marker]:hidden">
-              <Menu size={20} aria-hidden="true" />
-              <span className="sr-only">{dictionary.openMenuLabel}</span>
-            </summary>
-            <div className="absolute right-0 top-[3.25rem] w-[min(90vw,340px)] border border-line bg-cream p-5 shadow-[0_22px_70px_rgba(30,35,38,0.18)]">
-              <div className="flex items-center justify-between gap-4 border-b border-line pb-4">
-                <span className="font-mono text-[0.65rem] font-bold uppercase tracking-[0.1em] text-steel">
-                  {dictionary.languageSwitcherLabel}
-                </span>
-                <LanguageSwitcher
-                  locale={locale}
-                  label={dictionary.languageSwitcherLabel}
-                  switchToRussianLabel={dictionary.switchToRussian}
-                  switchToUzbekLabel={dictionary.switchToUzbek}
-                />
-              </div>
-              <nav className="flex flex-col" aria-label={dictionary.mobileNavigationLabel}>
-                {navigation.map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className="border-b border-line py-4 font-display text-xl uppercase"
-                  >
-                    {item.label}
-                  </Link>
-                ))}
-              </nav>
-              <Link href={catalogHref} className="button-primary mt-5 w-full">
-                {dictionary.openCatalogLabel}
-                <ArrowUpRight size={16} aria-hidden="true" />
-              </Link>
-              <CartLink locale={locale} label={common.cart} mobile />
-            </div>
-          </details>
+          <CartLink locale={locale} label={common.selection} />
+          <MobileMenu locale={locale} dictionary={dictionary} selectionLabel={common.selection} catalogHref={catalogHref} navigation={navigation} />
         </div>
       </div>
     </header>

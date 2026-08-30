@@ -77,7 +77,7 @@ function LanguageSwitcherContent({
 
   return (
     <nav
-      className={`inline-flex min-h-10 items-center border border-line bg-paper p-0.5 ${className}`}
+      className={`inline-flex min-h-11 items-center border border-line bg-paper p-0.5 ${className}`}
       aria-label={label}
     >
       {options.map((option) => {
@@ -94,7 +94,7 @@ function LanguageSwitcherContent({
             lang={option.code === localeCode.uz ? "uz-Latn" : "ru"}
             aria-current={isActive ? "page" : undefined}
             aria-label={isActive ? option.shortLabel : option.accessibleLabel}
-            className={`grid min-h-9 min-w-10 place-items-center px-2 font-mono text-[0.65rem] font-extrabold tracking-[0.08em] ${stateClassName}`}
+            className={`grid min-h-10 min-w-11 place-items-center px-2 font-mono text-[0.65rem] font-extrabold tracking-[0.08em] ${stateClassName}`}
           >
             {option.shortLabel}
           </Link>
@@ -107,10 +107,10 @@ function LanguageSwitcherContent({
 function LanguageSwitcherFallback({ locale, label }: Pick<LanguageSwitcherProps, "locale" | "label">) {
   return (
     <span
-      className="inline-flex min-h-10 items-center border border-line bg-paper p-0.5"
+      className="inline-flex min-h-11 items-center border border-line bg-paper p-0.5"
       aria-label={label}
     >
-      <span className="grid min-h-9 min-w-10 place-items-center bg-ink px-2 font-mono text-[0.65rem] font-extrabold tracking-[0.08em] text-cream">
+      <span className="grid min-h-10 min-w-11 place-items-center bg-ink px-2 font-mono text-[0.65rem] font-extrabold tracking-[0.08em] text-cream">
         {locale === localeCode.ru ? "RU" : "OʻZ"}
       </span>
     </span>

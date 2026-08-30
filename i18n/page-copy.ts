@@ -1,348 +1,453 @@
-import type { Locale } from "@/i18n/config";
+import { localeCode, type Locale } from "@/i18n/config";
 
-export const pageCopy = {
-  ru: {
+interface FeatureCopy {
+  title: string;
+  text: string;
+}
+
+interface HomeCopy {
+  eyebrow: string;
+  titleTop: string;
+  titleAccent: string;
+  titleBottom: string;
+  intro: string;
+  catalogCta: string;
+  businessCta: string;
+  previewLabel: string;
+  previewValue: string;
+  previewNote: string;
+  categoryEyebrow: string;
+  categoryTitle: string;
+  categoryText: string;
+  openCategory: string;
+  noSku: string;
+  featuredEyebrow: string;
+  featuredTitle: string;
+  featuredText: string;
+  allProducts: string;
+  brandsEyebrow: string;
+  brandsTitle: string;
+  businessEyebrow: string;
+  businessTitle: string;
+  businessText: string;
+  businessCtaText: string;
+  features: readonly FeatureCopy[];
+}
+
+interface CatalogCopy {
+  metaTitle: string;
+  metaDescription: string;
+  eyebrow: string;
+  title: string;
+  intro: string;
+  stagingNotice: string;
+  search: string;
+  searchPlaceholder: string;
+  department: string;
+  category: string;
+  brand: string;
+  all: string;
+  filters: string;
+  apply: string;
+  reset: string;
+  results: string;
+  resultCount: string;
+  activeFilters: string;
+  removeFilter: string;
+  previous: string;
+  next: string;
+  page: string;
+  paginationLabel: string;
+  emptyTitle: string;
+  emptyText: string;
+  sportEmptyTitle: string;
+  sportEmptyText: string;
+}
+
+interface ProductCopy {
+  preview: string;
+  priceStatus: string;
+  draftLabel: string;
+  collectionLink: string;
+  category: string;
+  model: string;
+  brand: string;
+  warehouseLabel: string;
+  warehouseText: string;
+  coverageLabel: string;
+  coverageText: string;
+  aboutEyebrow: string;
+  relatedEyebrow: string;
+  relatedTitle: string;
+  allProducts: string;
+  blockedNotice: string;
+}
+
+export interface SelectionCopy {
+  metaTitle: string;
+  metaDescription: string;
+  eyebrow: string;
+  title: string;
+  intro: string;
+  loading: string;
+  emptyTitle: string;
+  emptyText: string;
+  openCatalog: string;
+  quantity: string;
+  decreaseQuantity: string;
+  increaseQuantity: string;
+  remove: string;
+  clear: string;
+  summaryTitle: string;
+  summaryText: string;
+  continue: string;
+  resolveError: string;
+}
+
+export interface DemoFlowCopy {
+  metaTitle: string;
+  metaDescription: string;
+  eyebrow: string;
+  title: string;
+  noticeTitle: string;
+  noticeText: string;
+  contactLabel: string;
+  contactPlaceholder: string;
+  regionLabel: string;
+  regionPlaceholder: string;
+  commentLabel: string;
+  commentPlaceholder: string;
+  submit: string;
+  back: string;
+}
+
+interface SuccessCopy {
+  metaTitle: string;
+  metaDescription: string;
+  eyebrow: string;
+  title: string;
+  text: string;
+  notice: string;
+  catalog: string;
+  selection: string;
+}
+
+interface TrackCopy {
+  metaTitle: string;
+  metaDescription: string;
+  eyebrow: string;
+  title: string;
+  text: string;
+  inputLabel: string;
+  inputPlaceholder: string;
+  button: string;
+  demoResult: string;
+  demoDetail: string;
+  catalog: string;
+}
+
+interface NotFoundCopy {
+  title: string;
+  text: string;
+  home: string;
+}
+
+interface PageCopy {
+  home: HomeCopy;
+  catalog: CatalogCopy;
+  product: ProductCopy;
+  selection: SelectionCopy;
+  checkout: DemoFlowCopy;
+  success: SuccessCopy;
+  track: TrackCopy;
+  notFound: NotFoundCopy;
+}
+
+const pageCopy = {
+  [localeCode.ru]: {
     home: {
-      advantages: [
-        { label: "Большой склад", note: "в Ташкенте" },
-        { label: "По всей стране", note: "доставка и монтаж" },
-        { label: "Поддержка", note: "подбор и сервис" },
+      eyebrow: "ZETA.UZ · Ташкент · Узбекистан",
+      titleTop: "Техника,",
+      titleAccent: "собранная",
+      titleBottom: "в систему",
+      intro: "Бытовая и профессиональная техника для дома, бизнеса и объектов. Большой склад в Ташкенте, подбор и поставки по всему Узбекистану.",
+      catalogCta: "Открыть каталог",
+      businessCta: "Для бизнеса",
+      previewLabel: "Рабочая витрина",
+      previewValue: "75 моделей",
+      previewNote: "Цены и наличие появятся после подтверждения склада.",
+      categoryEyebrow: "01 · Архитектура каталога",
+      categoryTitle: "От кухни до профессиональной уборки",
+      categoryText: "Категории выстроены под реальные задачи дома и бизнеса. Спортивное оборудование остаётся постоянным направлением ZETA.",
+      openCategory: "Смотреть раздел",
+      noSku: "Скоро в каталоге",
+      featuredEyebrow: "02 · Пилотный каталог",
+      featuredTitle: "Модели для первого просмотра",
+      featuredText: "Без неподтверждённых цен, остатков, фотографий и условий.",
+      allProducts: "Все 75 моделей",
+      brandsEyebrow: "03 · Производители",
+      brandsTitle: "Оригинальные бренды. Единый сервис ZETA.",
+      businessEyebrow: "04 · B2B и оптовые поставки",
+      businessTitle: "Один запрос — комплект техники для объекта",
+      businessText: "Соберём предварительный перечень для офиса, гостиницы, магазина, клининга или жилого проекта. Колл-центр и CRM подключим на следующих этапах.",
+      businessCtaText: "Собрать подбор",
+      features: [
+        { title: "Большой склад", text: "Операционная база проекта находится в Ташкенте." },
+        { title: "Весь Узбекистан", text: "Работаем с частными и корпоративными клиентами по всей стране." },
+        { title: "Единый подбор", text: "Дом, бизнес, клининг и спорт — в одной системе категорий." },
       ],
-      projectSteps: [
-        { title: "Аудит пространства", text: "Изучаем площадь, задачи и формат вашего объекта." },
-        { title: "Подбор оборудования", text: "Формируем комплект под бюджет и поток клиентов." },
-        { title: "Монтаж и запуск", text: "Доставляем, устанавливаем и готовим зал к работе." },
-      ],
-      cities: ["Ташкент", "Самарканд", "Бухара", "Фергана", "Наманган", "Андижан", "Карши", "Нукус"],
-      warehouseMarker: "Склад · Ташкент",
-      heroLineOne: "Фитнес-оборудование",
-      heroAccent: "для всего",
-      heroLineThree: "Узбекистана",
-      heroText: "Подбираем оборудование для дома, фитнес-клубов и бизнеса. Доставляем, монтируем и обслуживаем по всей стране.",
-      viewCatalog: "Смотреть каталог",
-      equipGym: "Оснастить зал",
-      geography: "География",
-      allUzbekistan: "Весь Узбекистан",
-      format: "Формат",
-      formats: "Дом · Зал · Бизнес",
-      service: "Сервис",
-      turnkey: "Под ключ",
-      warehouseAlt: "Склад фитнес-оборудования ZETA.UZ в Ташкенте",
-      logisticsCenter: "Логистический центр",
-      logisticsLocation: "Ташкент · UZ",
-      nationwideSupply: "Поставки по всей стране",
-      showcaseMarker: "Стартовая витрина · 3 модели",
-      warehouseProducts: "Товары со склада",
-      inTashkent: "в Ташкенте",
-      showcaseText: "Первые модели уже можно открыть, добавить в корзину и провести через весь путь оформления заказа.",
-      demoNote: "Демо-данные · цены и наличие подтвердим по базе склада",
-      goToCatalog: "Перейти в каталог",
-      directionsMarker: "Основные направления",
-      directionsTitle: "Оборудование под вашу задачу",
-      fullCatalog: "Весь каталог",
-      viewSection: "Смотреть раздел",
-      businessMarker: "Для бизнеса",
-      gymEquipment: "Оснащение залов",
-      businessAccent: "под ключ",
-      businessText: "От планировки и подбора оборудования до монтажа, запуска и дальнейшего сервисного сопровождения.",
-      projectProcess: "Как проходит проект",
-      regionsMarker: "Республика · 14 регионов",
-      fromTashkent: "Из Ташкента —",
-      acrossCountry: "по всей стране",
-      deliveryText: "Организуем доставку до вашего города, согласуем монтаж и остаёмся на связи после запуска оборудования.",
-      routeNetwork: "Маршрутная сеть",
-      nationwideDelivery: "Доставка действует по всей территории Узбекистана",
-      serviceMarker: "Сервис и поддержка",
-      serviceTitle: "Оборудование должно работать. Мы остаёмся рядом.",
-      serviceText: "Помогаем с запуском, консультируем команду и организуем сервисное сопровождение оборудования.",
-      installationSupport: "Монтаж · Поддержка",
     },
     catalog: {
-      metaTitle: "Каталог оборудования",
-      metaDescription: "Тренажёры ZETA.UZ со склада в Ташкенте: карточки товаров, цены, корзина и доставка по Узбекистану.",
-      categories: { all: "Все товары", cardio: "Кардио", strength: "Силовые" },
-      home: "На главную",
-      marker: "Товары ZETA.UZ",
-      title: "Каталог",
-      accent: "тренажёров",
-      intro: "Откройте модель, проверьте характеристики, добавьте её в корзину и оформите доставку в любой регион Узбекистана.",
-      demo: "Демо-каталог · цены и наличие уточняются по складу",
-      warehouse: "Склад в Ташкенте",
-      delivery: "Доставка по Узбекистану",
-      onlineOrder: "Заказ через сайт",
-      filtersAria: "Фильтры каталога",
-      filters: "Фильтры",
-      categoriesAria: "Категории товаров",
+      metaTitle: "Каталог техники",
+      metaDescription: "Рабочий каталог бытовой и профессиональной техники ZETA.UZ.",
+      eyebrow: "Каталог · рабочая витрина",
+      title: "Техника по задаче",
+      intro: "Ищите по модели, бренду или разделу. Все позиции доступны для предварительного подбора.",
+      stagingNotice: "Цены, наличие и коммерческие условия пока не опубликованы и уточняются отдельно.",
       search: "Поиск",
-      searchPlaceholder: "Модель или артикул",
+      searchPlaceholder: "Бренд или модель",
+      department: "Направление",
       category: "Категория",
-      sorting: "Сортировка",
-      featured: "Сначала рекомендуемые",
-      priceAscending: "Цена: по возрастанию",
-      priceDescending: "Цена: по убыванию",
-      showProducts: "Показать товары",
-      resetFilters: "Сбросить фильтры",
-      searchAndSort: "Поиск и сортировка",
-      result: "Результат",
-      allModels: "Все модели",
-      found: "Найдено",
-      emptyTitle: "Ничего не найдено",
-      emptyText: "Попробуйте изменить запрос или сбросить фильтры каталога.",
+      brand: "Бренд",
+      all: "Все",
+      filters: "Фильтры каталога",
+      apply: "Применить",
+      reset: "Сбросить",
+      results: "Результаты",
+      resultCount: "позиций",
+      activeFilters: "Активные фильтры",
+      removeFilter: "Убрать фильтр",
+      previous: "Назад",
+      next: "Дальше",
+      page: "Страница",
+      paginationLabel: "Навигация по страницам каталога",
+      emptyTitle: "По этому запросу моделей нет",
+      emptyText: "Сбросьте часть фильтров или вернитесь ко всему каталогу.",
+      sportEmptyTitle: "Спортивная техника остаётся в ZETA",
+      sportEmptyText: "Раздел уже заложен в структуру. Первые тренажёры добавим после поступления и проверки данных.",
     },
     product: {
-      catalog: "Каталог",
-      demo: "Демо-позиция",
-      cart: "Корзина",
-      syncNote: "Цена и фактический остаток будут синхронизированы с CRM/ERP после подключения товарной базы.",
-      benefits: [
-        { title: "Склад в Ташкенте", text: "Проверяем наличие перед подтверждением" },
-        { title: "По Узбекистану", text: "Доставляем в 14 регионов страны" },
-        { title: "Монтаж и сервис", text: "Сопровождаем после установки" },
-      ],
-      about: "О модели",
-      readyTitle: "Готова к вашей задаче",
-      supportTitle: "Что входит в сопровождение",
-      moreMarker: "Ещё в каталоге",
-      otherModels: "Другие модели",
-      allProducts: "Все товары",
+      preview: "Предпросмотр",
+      priceStatus: "Цена и наличие уточняются",
+      draftLabel: "Черновое название поставщика",
+      collectionLink: "Открыть подбор",
+      category: "Категория",
+      model: "Модель",
+      brand: "Производитель",
+      warehouseLabel: "Склад проекта",
+      warehouseText: "Ташкент",
+      coverageLabel: "География",
+      coverageText: "Весь Узбекистан",
+      aboutEyebrow: "Карточка · предварительные данные",
+      relatedEyebrow: "Похожие модели",
+      relatedTitle: "Продолжить просмотр",
+      allProducts: "Весь каталог",
+      blockedNotice: "Страница не индексируется до подтверждения карточки, цены, наличия и прав на материалы.",
     },
-    cart: {
-      metaTitle: "Корзина",
-      metaDescription: "Корзина товаров ZETA.UZ.",
-      catalog: "Каталог",
-      marker: "Путь заказа",
-      title: "Корзина",
+    selection: {
+      metaTitle: "Подбор техники",
+      metaDescription: "Предварительный подбор техники ZETA.UZ.",
+      eyebrow: "Рабочий подбор",
+      title: "Техника для вашего запроса",
+      intro: "Соберите список моделей. Стоимость и наличие будут уточняться отдельно после запуска CRM и склада.",
+      loading: "Проверяем выбранные модели…",
+      emptyTitle: "Подбор пока пуст",
+      emptyText: "Добавьте модели из каталога — цены для этого не нужны.",
+      openCatalog: "Открыть каталог",
+      quantity: "Количество",
+      decreaseQuantity: "Уменьшить количество",
+      increaseQuantity: "Увеличить количество",
+      remove: "Удалить",
+      clear: "Очистить подбор",
+      summaryTitle: "Что будет дальше",
+      summaryText: "Это демонстрация будущего запроса менеджеру. Сейчас данные не отправляются и не сохраняются.",
+      continue: "Перейти к демо-запросу",
+      resolveError: "Не удалось обновить подбор. Попробуйте ещё раз.",
     },
     checkout: {
-      metaTitle: "Оформление доставки",
-      metaDescription: "Оформление доставки оборудования ZETA.UZ по Узбекистану.",
-      cart: "Корзина",
-      marker: "Доставка по Узбекистану",
-      title: "Оформление",
-      accent: "доставки",
+      metaTitle: "Демо-запрос",
+      metaDescription: "Демонстрация будущей заявки ZETA.UZ без отправки данных.",
+      eyebrow: "Staging · ничего не отправляется",
+      title: "Запрос на подбор",
+      noticeTitle: "Это демонстрационный экран",
+      noticeText: "Введённые данные остаются только в текущей вкладке, не отправляются менеджеру и не сохраняются.",
+      contactLabel: "Как к вам обращаться",
+      contactPlaceholder: "Например, Бекзод",
+      regionLabel: "Город или область",
+      regionPlaceholder: "Например, Самарканд",
+      commentLabel: "Задача",
+      commentPlaceholder: "Дом, офис, гостиница, клининг…",
+      submit: "Показать финальный экран",
+      back: "Вернуться в подбор",
     },
     success: {
-      metaTitle: "Демо-заказ создан",
-      metaDescription: "Экран подтверждения заказа ZETA.UZ.",
-      marker: "Демонстрационный заказ",
-      title: "Заказ",
-      accent: "создан",
-      number: "Номер",
-      text: "Это финальный экран прототипа: корзина, адрес и состав заказа прошли весь пользовательский сценарий.",
-      crmBefore: "CRM пока не подключена, поэтому заявка",
-      crmStrong: "не отправлена менеджеру",
-      crmAfter: ". После интеграции здесь появятся настоящий номер и уведомления колл-центра.",
-      tracking: "Посмотреть отслеживание",
-      backCatalog: "Вернуться в каталог",
-      steps: [
-        { title: "01 · Заявка", text: "Формируется на сайте" },
-        { title: "02 · Логистика", text: "Расчёт по вашему региону" },
-        { title: "03 · Подтверждение", text: "После звонка менеджера" },
-      ],
+      metaTitle: "Демо завершено",
+      metaDescription: "Финальный демонстрационный экран ZETA.UZ.",
+      eyebrow: "Демонстрация завершена",
+      title: "Запрос не отправлен",
+      text: "Вы прошли будущий путь клиента. После подключения CRM здесь появится подтверждение реальной заявки.",
+      notice: "Номер заказа не создан, оплата не проводилась, данные не сохранялись.",
+      catalog: "Вернуться в каталог",
+      selection: "Открыть подбор",
     },
     track: {
-      metaTitle: "Отслеживание заказа",
-      metaDescription: "Демонстрационный экран отслеживания заказа ZETA.UZ.",
-      marker: "Личный кабинет · прототип",
-      title: "Отследить",
-      accent: "заказ",
-      orderNumberPrefix: "Заказ №",
-      orderNumber: "Номер заказа",
-      findOrder: "Найти заказ",
-      steps: [
-        { title: "Заказ сформирован", note: "Сценарий оформления завершён" },
-        { title: "Подтверждение менеджером", note: "Будет активно после подключения CRM" },
-        { title: "Комплектация на складе", note: "Ташкент" },
-        { title: "Передано в доставку", note: "Маршрут по Узбекистану" },
-        { title: "Доставлено", note: "Монтаж и сервис" },
-      ],
-      current: "Текущий этап",
-      waiting: "Ожидает",
-      demoTitle: "Демо-статус",
-      demoText: "Сейчас отображается проект интерфейса. Реальные этапы начнут обновляться после интеграции сайта с CRM, ERP, складом и службой доставки.",
-      geography: "География",
-      allUzbekistan: "Весь Узбекистан",
-      connectionText: "Один номер заказа будет связывать клиента, колл-центр, склад и доставку.",
-      backCatalog: "Вернуться в каталог",
+      metaTitle: "Демо отслеживания",
+      metaDescription: "Демонстрация будущего отслеживания заявки ZETA.UZ.",
+      eyebrow: "Будущий личный кабинет",
+      title: "Отслеживание пока не подключено",
+      text: "После запуска CRM и ERP клиент сможет видеть подтверждение, комплектацию и движение реальной заявки.",
+      inputLabel: "Номер заявки",
+      inputPlaceholder: "Например, ZT-0000",
+      button: "Недоступно в демо",
+      demoResult: "Демо-режим",
+      demoDetail: "Заявки ещё не создаются и статусы не обновляются.",
+      catalog: "Вернуться в каталог",
     },
-    notFound: {
-      title: "Страница ещё не собрана",
-      text: "Мы постепенно разворачиваем каталог и сервисы ZETA.UZ. Вернитесь на главную страницу.",
-      home: "На главную",
-    },
+    notFound: { title: "Страница не найдена", text: "Возможно, модель ещё не вошла в рабочую витрину.", home: "На главную" },
   },
-  uz: {
+  [localeCode.uz]: {
     home: {
-      advantages: [
-        { label: "Katta ombor", note: "Toshkentda" },
-        { label: "Butun mamlakat boʻylab", note: "yetkazish va oʻrnatish" },
-        { label: "Qoʻllab-quvvatlash", note: "tanlash va servis" },
+      eyebrow: "ZETA.UZ · Toshkent · O‘zbekiston",
+      titleTop: "Texnika,",
+      titleAccent: "yagona",
+      titleBottom: "tizimda",
+      intro: "Uy, biznes va obyektlar uchun maishiy hamda professional texnika. Toshkentdagi katta ombor, tanlov va butun O‘zbekiston bo‘ylab ta’minot.",
+      catalogCta: "Katalogni ochish",
+      businessCta: "Biznes uchun",
+      previewLabel: "Ishchi vitrina",
+      previewValue: "75 ta model",
+      previewNote: "Narx va mavjudlik ombor tasdig‘idan keyin chiqadi.",
+      categoryEyebrow: "01 · Katalog arxitekturasi",
+      categoryTitle: "Oshxonadan professional tozalashgacha",
+      categoryText: "Kategoriyalar uy va biznesning real vazifalari bo‘yicha tuzilgan. Sport uskunalari ZETA’ning doimiy yo‘nalishi bo‘lib qoladi.",
+      openCategory: "Bo‘limni ko‘rish",
+      noSku: "Tez orada katalogda",
+      featuredEyebrow: "02 · Pilot katalog",
+      featuredTitle: "Birinchi ko‘rib chiqish uchun modellar",
+      featuredText: "Tasdiqlanmagan narx, qoldiq, surat va shartlarsiz.",
+      allProducts: "75 ta modelning barchasi",
+      brandsEyebrow: "03 · Ishlab chiqaruvchilar",
+      brandsTitle: "Asl brendlar. Yagona ZETA xizmati.",
+      businessEyebrow: "04 · B2B va ulgurji ta’minot",
+      businessTitle: "Bitta so‘rov — obyekt uchun texnika to‘plami",
+      businessText: "Ofis, mehmonxona, do‘kon, klining yoki turar joy loyihasi uchun dastlabki ro‘yxat tuzamiz. Koll-markaz va CRM keyingi bosqichlarda ulanadi.",
+      businessCtaText: "Tanlov tuzish",
+      features: [
+        { title: "Katta ombor", text: "Loyihaning operatsion bazasi Toshkentda joylashgan." },
+        { title: "Butun O‘zbekiston", text: "Mamlakat bo‘ylab xususiy va korporativ mijozlar bilan ishlaymiz." },
+        { title: "Yagona tanlov", text: "Uy, biznes, tozalash va sport — bitta kategoriya tizimida." },
       ],
-      projectSteps: [
-        { title: "Joyni tahlil qilish", text: "Obyektingiz maydoni, vazifalari va formatini oʻrganamiz." },
-        { title: "Uskunalarni tanlash", text: "Budjet va mijozlar oqimiga mos toʻplam tuzamiz." },
-        { title: "Oʻrnatish va ishga tushirish", text: "Yetkazamiz, oʻrnatamiz va zalni ishga tayyorlaymiz." },
-      ],
-      cities: ["Toshkent", "Samarqand", "Buxoro", "Fargʻona", "Namangan", "Andijon", "Qarshi", "Nukus"],
-      warehouseMarker: "Ombor · Toshkent",
-      heroLineOne: "Fitnes uskunalari",
-      heroAccent: "butun",
-      heroLineThree: "Oʻzbekiston uchun",
-      heroText: "Uy, fitnes klublari va biznes uchun uskunalarni tanlaymiz. Butun mamlakat boʻylab yetkazamiz, oʻrnatamiz va xizmat koʻrsatamiz.",
-      viewCatalog: "Katalogni koʻrish",
-      equipGym: "Zalni jihozlash",
-      geography: "Geografiya",
-      allUzbekistan: "Butun Oʻzbekiston",
-      format: "Format",
-      formats: "Uy · Zal · Biznes",
-      service: "Servis",
-      turnkey: "Toʻliq tayyor holda",
-      warehouseAlt: "Toshkentdagi ZETA.UZ fitnes uskunalari ombori",
-      logisticsCenter: "Logistika markazi",
-      logisticsLocation: "Toshkent · UZ",
-      nationwideSupply: "Butun mamlakat boʻylab yetkazib berish",
-      showcaseMarker: "Boshlangʻich vitrina · 3 model",
-      warehouseProducts: "Ombordagi mahsulotlar",
-      inTashkent: "Toshkentda",
-      showcaseText: "Birinchi modellarni ochish, savatga qoʻshish va buyurtmaning barcha bosqichlaridan oʻtkazish mumkin.",
-      demoNote: "Demo maʻlumotlar · narx va mavjudlik ombor bazasi boʻyicha tasdiqlanadi",
-      goToCatalog: "Katalogga oʻtish",
-      directionsMarker: "Asosiy yoʻnalishlar",
-      directionsTitle: "Vazifangizga mos uskunalar",
-      fullCatalog: "Toʻliq katalog",
-      viewSection: "Boʻlimni koʻrish",
-      businessMarker: "Biznes uchun",
-      gymEquipment: "Zallarni jihozlash",
-      businessAccent: "toʻliq tayyor holda",
-      businessText: "Rejalashtirish va uskunalarni tanlashdan boshlab, oʻrnatish, ishga tushirish va keyingi servisgacha.",
-      projectProcess: "Loyiha qanday amalga oshiriladi",
-      regionsMarker: "Respublika · 14 hudud",
-      fromTashkent: "Toshkentdan —",
-      acrossCountry: "butun mamlakat boʻylab",
-      deliveryText: "Shahringizgacha yetkazishni tashkil qilamiz, oʻrnatishni kelishamiz va uskuna ishga tushgach ham aloqada qolamiz.",
-      routeNetwork: "Yoʻnalishlar tarmogʻi",
-      nationwideDelivery: "Yetkazib berish Oʻzbekistonning barcha hududlarida amal qiladi",
-      serviceMarker: "Servis va yordam",
-      serviceTitle: "Uskuna ishlashi kerak. Biz doimo yoningizdamiz.",
-      serviceText: "Ishga tushirishga yordam beramiz, jamoaga maslahat beramiz va uskunalarga servis xizmatini tashkil qilamiz.",
-      installationSupport: "Oʻrnatish · Yordam",
     },
     catalog: {
-      metaTitle: "Uskunalar katalogi",
-      metaDescription: "Toshkent omboridagi ZETA.UZ trenajyorlari: mahsulot kartalari, narxlar, savat va Oʻzbekiston boʻylab yetkazib berish.",
-      categories: { all: "Barcha mahsulotlar", cardio: "Kardio", strength: "Kuch trenajyorlari" },
-      home: "Bosh sahifaga",
-      marker: "ZETA.UZ mahsulotlari",
-      title: "Trenajyorlar",
-      accent: "katalogi",
-      intro: "Modelni oching, xususiyatlarini tekshiring, savatga qoʻshing va Oʻzbekistonning istalgan hududiga yetkazib berishni rasmiylashtiring.",
-      demo: "Demo katalog · narx va mavjudlik ombor boʻyicha aniqlanadi",
-      warehouse: "Toshkentdagi ombor",
-      delivery: "Oʻzbekiston boʻylab yetkazish",
-      onlineOrder: "Sayt orqali buyurtma",
-      filtersAria: "Katalog filtrlari",
-      filters: "Filtrlar",
-      categoriesAria: "Mahsulot toifalari",
-      search: "Qidirish",
-      searchPlaceholder: "Model yoki artikul",
-      category: "Toifa",
-      sorting: "Saralash",
-      featured: "Avval tavsiya etilganlar",
-      priceAscending: "Narx: arzonidan qimmatiga",
-      priceDescending: "Narx: qimmatidan arzoniga",
-      showProducts: "Mahsulotlarni koʻrsatish",
-      resetFilters: "Filtrlarni tozalash",
-      searchAndSort: "Qidirish va saralash",
-      result: "Natija",
-      allModels: "Barcha modellar",
-      found: "Topildi",
-      emptyTitle: "Hech narsa topilmadi",
-      emptyText: "Soʻrovni oʻzgartiring yoki katalog filtrlarini tozalang.",
+      metaTitle: "Texnika katalogi",
+      metaDescription: "ZETA.UZ maishiy va professional texnikasining ishchi katalogi.",
+      eyebrow: "Katalog · ishchi vitrina",
+      title: "Vazifaga mos texnika",
+      intro: "Model, brend yoki bo‘lim bo‘yicha qidiring. Barcha pozitsiyalar dastlabki tanlov uchun ochiq.",
+      stagingNotice: "Narx, mavjudlik va tijorat shartlari hozircha e’lon qilinmagan va alohida aniqlanadi.",
+      search: "Qidiruv",
+      searchPlaceholder: "Brend yoki model",
+      department: "Yo‘nalish",
+      category: "Kategoriya",
+      brand: "Brend",
+      all: "Barchasi",
+      filters: "Katalog filtrlari",
+      apply: "Qo‘llash",
+      reset: "Tozalash",
+      results: "Natijalar",
+      resultCount: "ta pozitsiya",
+      activeFilters: "Faol filtrlar",
+      removeFilter: "Filtrni olib tashlash",
+      previous: "Orqaga",
+      next: "Keyingi",
+      page: "Sahifa",
+      paginationLabel: "Katalog sahifalari navigatsiyasi",
+      emptyTitle: "Bu so‘rov bo‘yicha model yo‘q",
+      emptyText: "Filtrlarning bir qismini tozalang yoki to‘liq katalogga qayting.",
+      sportEmptyTitle: "Sport texnikasi ZETA tarkibida qoladi",
+      sportEmptyText: "Bo‘lim tuzilmaga kiritilgan. Birinchi trenajyorlar kelib, ma’lumotlar tekshirilgach qo‘shiladi.",
     },
     product: {
-      catalog: "Katalog",
-      demo: "Demo mahsulot",
-      cart: "Savat",
-      syncNote: "Tovar bazasi ulangach, narx va haqiqiy qoldiq CRM/ERP bilan sinxronlanadi.",
-      benefits: [
-        { title: "Toshkentdagi ombor", text: "Tasdiqlashdan oldin mavjudlikni tekshiramiz" },
-        { title: "Oʻzbekiston boʻylab", text: "Mamlakatning 14 hududiga yetkazamiz" },
-        { title: "Oʻrnatish va servis", text: "Oʻrnatilgandan keyin ham xizmat koʻrsatamiz" },
-      ],
-      about: "Model haqida",
-      readyTitle: "Vazifangiz uchun tayyor",
-      supportTitle: "Xizmat tarkibiga nimalar kiradi",
-      moreMarker: "Katalogdagi boshqa mahsulotlar",
-      otherModels: "Boshqa modellar",
-      allProducts: "Barcha mahsulotlar",
+      preview: "Ko‘rib chiqish",
+      priceStatus: "Narx va mavjudlik aniqlanmoqda",
+      draftLabel: "Yetkazib beruvchining qoralama nomi",
+      collectionLink: "Tanlovni ochish",
+      category: "Kategoriya",
+      model: "Model",
+      brand: "Ishlab chiqaruvchi",
+      warehouseLabel: "Loyiha ombori",
+      warehouseText: "Toshkent",
+      coverageLabel: "Hudud",
+      coverageText: "Butun O‘zbekiston",
+      aboutEyebrow: "Kartochka · dastlabki ma’lumotlar",
+      relatedEyebrow: "O‘xshash modellar",
+      relatedTitle: "Ko‘rishni davom ettirish",
+      allProducts: "To‘liq katalog",
+      blockedNotice: "Kartochka, narx, mavjudlik va materiallarga huquq tasdiqlanmaguncha sahifa indekslanmaydi.",
     },
-    cart: {
-      metaTitle: "Savat",
-      metaDescription: "ZETA.UZ mahsulotlari savati.",
-      catalog: "Katalog",
-      marker: "Buyurtma yoʻli",
-      title: "Savat",
+    selection: {
+      metaTitle: "Texnika tanlovi",
+      metaDescription: "ZETA.UZ texnikasining dastlabki tanlovi.",
+      eyebrow: "Ishchi tanlov",
+      title: "So‘rovingiz uchun texnika",
+      intro: "Modellar ro‘yxatini tuzing. Narx va mavjudlik CRM hamda ombor ishga tushgach alohida aniqlanadi.",
+      loading: "Tanlangan modellar tekshirilmoqda…",
+      emptyTitle: "Tanlov hozircha bo‘sh",
+      emptyText: "Katalogdan modellar qo‘shing — buning uchun narx kerak emas.",
+      openCatalog: "Katalogni ochish",
+      quantity: "Miqdor",
+      decreaseQuantity: "Miqdorni kamaytirish",
+      increaseQuantity: "Miqdorni oshirish",
+      remove: "Olib tashlash",
+      clear: "Tanlovni tozalash",
+      summaryTitle: "Keyin nima bo‘ladi",
+      summaryText: "Bu kelajakdagi menejer so‘rovining namoyishi. Hozir ma’lumotlar yuborilmaydi va saqlanmaydi.",
+      continue: "Demo-so‘rovga o‘tish",
+      resolveError: "Tanlovni yangilab bo‘lmadi. Yana urinib ko‘ring.",
     },
     checkout: {
-      metaTitle: "Yetkazib berishni rasmiylashtirish",
-      metaDescription: "ZETA.UZ uskunalarini Oʻzbekiston boʻylab yetkazib berishni rasmiylashtirish.",
-      cart: "Savat",
-      marker: "Oʻzbekiston boʻylab yetkazish",
-      title: "Yetkazib berishni",
-      accent: "rasmiylashtirish",
+      metaTitle: "Demo-so‘rov",
+      metaDescription: "Ma’lumot yuborilmaydigan ZETA.UZ kelajakdagi ariza namoyishi.",
+      eyebrow: "Staging · hech narsa yuborilmaydi",
+      title: "Texnika tanlash so‘rovi",
+      noticeTitle: "Bu namoyish ekrani",
+      noticeText: "Kiritilgan ma’lumotlar faqat joriy oynada qoladi, menejerga yuborilmaydi va saqlanmaydi.",
+      contactLabel: "Sizga qanday murojaat qilaylik",
+      contactPlaceholder: "Masalan, Bekzod",
+      regionLabel: "Shahar yoki viloyat",
+      regionPlaceholder: "Masalan, Samarqand",
+      commentLabel: "Vazifa",
+      commentPlaceholder: "Uy, ofis, mehmonxona, klining…",
+      submit: "Yakuniy ekranni ko‘rsatish",
+      back: "Tanlovga qaytish",
     },
     success: {
-      metaTitle: "Demo buyurtma yaratildi",
-      metaDescription: "ZETA.UZ buyurtmasini tasdiqlash ekrani.",
-      marker: "Namoyish buyurtmasi",
-      title: "Buyurtma",
-      accent: "yaratildi",
-      number: "Raqam",
-      text: "Bu prototipning yakuniy ekrani: savat, manzil va buyurtma tarkibi butun foydalanuvchi jarayonidan oʻtdi.",
-      crmBefore: "CRM hali ulanmagan, shuning uchun ariza",
-      crmStrong: "menejerga yuborilmadi",
-      crmAfter: ". Integratsiyadan keyin bu yerda haqiqiy raqam va koll-markaz bildirishnomalari paydo boʻladi.",
-      tracking: "Kuzatuvni koʻrish",
-      backCatalog: "Katalogga qaytish",
-      steps: [
-        { title: "01 · Ariza", text: "Saytda shakllantiriladi" },
-        { title: "02 · Logistika", text: "Hududingiz boʻyicha hisob-kitob" },
-        { title: "03 · Tasdiqlash", text: "Menejer qoʻngʻirogʻidan keyin" },
-      ],
+      metaTitle: "Demo yakunlandi",
+      metaDescription: "ZETA.UZ yakuniy namoyish ekrani.",
+      eyebrow: "Namoyish yakunlandi",
+      title: "So‘rov yuborilmadi",
+      text: "Siz kelajakdagi mijoz yo‘lidan o‘tdingiz. CRM ulangach bu yerda haqiqiy ariza tasdig‘i paydo bo‘ladi.",
+      notice: "Buyurtma raqami yaratilmagan, to‘lov qilinmagan, ma’lumotlar saqlanmagan.",
+      catalog: "Katalogga qaytish",
+      selection: "Tanlovni ochish",
     },
     track: {
-      metaTitle: "Buyurtmani kuzatish",
-      metaDescription: "ZETA.UZ buyurtmasini kuzatish demo ekrani.",
-      marker: "Shaxsiy kabinet · prototip",
-      title: "Buyurtmani",
-      accent: "kuzatish",
-      orderNumberPrefix: "Buyurtma №",
-      orderNumber: "Buyurtma raqami",
-      findOrder: "Buyurtmani topish",
-      steps: [
-        { title: "Buyurtma yaratildi", note: "Rasmiylashtirish jarayoni yakunlandi" },
-        { title: "Menejer tasdiqlashi", note: "CRM ulangach faol boʻladi" },
-        { title: "Omborda jamlash", note: "Toshkent" },
-        { title: "Yetkazib berishga topshirildi", note: "Oʻzbekiston boʻylab yoʻnalish" },
-        { title: "Yetkazildi", note: "Oʻrnatish va servis" },
-      ],
-      current: "Joriy bosqich",
-      waiting: "Kutilmoqda",
-      demoTitle: "Demo holat",
-      demoText: "Hozir interfeys loyihasi koʻrsatilmoqda. Haqiqiy bosqichlar sayt CRM, ERP, ombor va yetkazib berish xizmatiga ulangach yangilanadi.",
-      geography: "Geografiya",
-      allUzbekistan: "Butun Oʻzbekiston",
-      connectionText: "Bitta buyurtma raqami mijoz, koll-markaz, ombor va yetkazib berishni bogʻlaydi.",
-      backCatalog: "Katalogga qaytish",
+      metaTitle: "Kuzatuv demosi",
+      metaDescription: "ZETA.UZ kelajakdagi ariza kuzatuvi namoyishi.",
+      eyebrow: "Kelajakdagi shaxsiy kabinet",
+      title: "Kuzatuv hali ulanmagan",
+      text: "CRM va ERP ishga tushgach mijoz haqiqiy arizaning tasdig‘i, jamlanishi va harakatini ko‘ra oladi.",
+      inputLabel: "Ariza raqami",
+      inputPlaceholder: "Masalan, ZT-0000",
+      button: "Demoda ishlamaydi",
+      demoResult: "Demo rejimi",
+      demoDetail: "Arizalar hali yaratilmaydi va statuslar yangilanmaydi.",
+      catalog: "Katalogga qaytish",
     },
-    notFound: {
-      title: "Sahifa hali tayyor emas",
-      text: "ZETA.UZ katalogi va xizmatlarini bosqichma-bosqich ishga tushiryapmiz. Bosh sahifaga qayting.",
-      home: "Bosh sahifaga",
-    },
+    notFound: { title: "Sahifa topilmadi", text: "Ehtimol, model hali ishchi vitrinaga kiritilmagan.", home: "Bosh sahifaga" },
   },
-} as const satisfies Record<Locale, object>;
+} as const satisfies Record<Locale, PageCopy>;
 
-export function getPageCopy(locale: Locale) {
+export function getPageCopy(locale: Locale): PageCopy {
   return pageCopy[locale];
 }

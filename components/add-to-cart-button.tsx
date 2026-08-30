@@ -1,6 +1,6 @@
 "use client";
 
-import { ShoppingCart } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useCart } from "@/components/cart-provider";
 import { localeCode, type Locale } from "@/i18n/config";
 
@@ -23,20 +23,20 @@ interface AddToCartCopy {
 
 const addToCartCopy = {
   [localeCode.ru]: {
-    add: "В корзину",
-    compactAdd: "В корзину",
-    inCart: "В корзине",
-    ariaLabel: (productName: string) => `Добавить ${productName} в корзину`,
+    add: "Добавить в подбор",
+    compactAdd: "В подбор",
+    inCart: "В подборе",
+    ariaLabel: (productName: string) => `Добавить ${productName} в подбор техники`,
     liveMessage: (productName: string, quantity: number) =>
-      `${productName}: в корзине ${quantity}`,
+      `${productName}: в подборе ${quantity}`,
   },
   [localeCode.uz]: {
-    add: "Savatga qoʻshish",
-    compactAdd: "Savatga",
-    inCart: "Savatda",
-    ariaLabel: (productName: string) => `${productName} mahsulotini savatga qoʻshish`,
+    add: "Tanlovga qo‘shish",
+    compactAdd: "Tanlovga",
+    inCart: "Tanlovda",
+    ariaLabel: (productName: string) => `${productName} mahsulotini texnika tanloviga qo‘shish`,
     liveMessage: (productName: string, quantity: number) =>
-      `${productName}: savatda ${quantity} ta`,
+      `${productName}: tanlovda ${quantity} ta`,
   },
 } satisfies Record<Locale, AddToCartCopy>;
 
@@ -49,7 +49,7 @@ export function AddToCartButton({
   announce = true,
 }: AddToCartButtonProps) {
   const { addItem, items } = useCart();
-  const quantity = items.find((item) => item.productId === productId)?.quantity ?? 0;
+  const quantity = items.find((item) => item.id === productId)?.quantity ?? 0;
   const copy = addToCartCopy[locale];
   const buttonLabel = quantity > 0
     ? compact ? `${copy.inCart} ${quantity}` : `${copy.inCart} · ${quantity}`
@@ -63,7 +63,7 @@ export function AddToCartButton({
         aria-label={copy.ariaLabel(productName)}
         className={`button-primary whitespace-nowrap ${compact ? "px-4" : "px-6"} ${className}`}
       >
-        <ShoppingCart size={16} aria-hidden="true" />
+        <Plus size={16} aria-hidden="true" />
         {buttonLabel}
       </button>
       {announce ? (

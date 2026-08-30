@@ -10,7 +10,9 @@
     "typecheck": "tsc --noEmit",
     "catalog:import": "tsx scripts/catalog/cli.ts import",
     "catalog:check": "tsx scripts/catalog/cli.ts check",
-    "catalog:test": "tsx --test scripts/catalog/catalog.test.ts"
+    "catalog:test": "tsx --test scripts/catalog/catalog.test.ts",
+    "storefront:export": "tsx scripts/catalog/export-storefront.ts",
+    "storefront:test": "tsx --test scripts/storefront/storefront.test.ts"
   },
   "dependencies": {
     "lucide-react": "1.37.0",
