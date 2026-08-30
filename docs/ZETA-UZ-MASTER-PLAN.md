@@ -958,6 +958,14 @@ Courier/installer app — следующая ступень: route, slot, call, 
 
 **Gate:** closed beta, crash/security/analytics thresholds, support readiness, store approvals.
 
+**Implementation checkpoint — 30.08.2026**
+
+- Готов отдельный кликабельный customer-app concept на `/ru/mobile-app` и `/uz/mobile-app`.
+- В одном прототипе показаны визуально разные iOS- и Android-режимы, четыре нижние вкладки и полный demo-flow: главная → каталог → товар → выбор → заявка → будущий статус.
+- Бытовая техника остаётся ядром, спорт виден как постоянная категория; интерфейс полностью доступен на RU и UZ-Latin.
+- Прототип использует только безопасный server-side DTO из pilot-каталога, не сохраняет данные и явно маркирует, что заявка не отправлена, заказ и оплата не созданы.
+- Это утверждаемый UI/UX-прототип для Бекзода, а не нативная поставка в App Store/Google Play. Native-разработка и единый commerce API остаются после API gate.
+
 ### Phase 10 — hardening, analytics и операционная готовность
 
 **Срок:** сквозная работа; финальная волна 10–15 дней перед launch.

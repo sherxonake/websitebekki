@@ -8,7 +8,12 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/ru/backoffice", "/uz/backoffice"],
+      disallow: [
+        "/ru/backoffice",
+        "/uz/backoffice",
+        "/ru/mobile-app",
+        "/uz/mobile-app",
+      ],
     },
     sitemap: `${baseUrl}/sitemap.xml`,
   };
