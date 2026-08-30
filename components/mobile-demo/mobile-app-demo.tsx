@@ -20,6 +20,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type ReactNode,
   type RefObject,
 } from "react";
@@ -31,6 +32,14 @@ import {
   SelectionScreen,
   StatusScreen,
 } from "@/components/mobile-demo/mobile-app-screens";
+import { createDemoLead } from "@/lib/demo-leads/client-store";
+import {
+  DEMO_LEAD_AUDIENCE,
+  DEMO_LEAD_CHANNEL,
+  DEMO_LEAD_LOCALE,
+  DEMO_LEAD_OWNER_TOKEN,
+  DEMO_LEAD_USE_CASE,
+} from "@/lib/demo-leads/types";
 import {
   htmlLang,
   localeCode,
@@ -39,6 +48,7 @@ import {
 } from "@/i18n/config";
 import {
   MOBILE_AUDIENCE,
+  MOBILE_DEMO_LEAD_QUERY_PARAM,
   MOBILE_NAV_SCREEN,
   MOBILE_PLATFORM,
   MOBILE_PRODUCT_GROUP,
@@ -62,6 +72,7 @@ interface MobileAppDemoProps {
 interface DeviceFrameProps {
   activeNavScreen: MobileNavScreen;
   copy: MobileDemoCopy;
+  createdLeadId: string | null;
   locale: Locale;
   platform: MobilePlatform;
   screenContent: ReactNode;
@@ -74,6 +85,7 @@ interface DeviceFrameProps {
 
 interface PresentationPanelProps {
   copy: MobileDemoCopy;
+  createdLeadId: string | null;
   locale: Locale;
   platform: MobilePlatform;
   onPlatformChange: (platform: MobilePlatform) => void;
@@ -92,6 +104,12 @@ interface NavItem {
   label: string;
   Icon: LucideIcon;
 }
+
+interface MobileDemoLeadIdOverride {
+  readonly id: string | null;
+}
+
+const mobileDemoUrlListeners = new Set<() => void>();
 
 export function MobileAppDemo({
   copy,
@@ -141,10 +159,23 @@ function MobileAppDemoReady({
     MOBILE_PRODUCT_GROUP.ALL,
   );
   const [audience, setAudience] = useState<MobileAudience>(MOBILE_AUDIENCE.HOME);
-  const [hasPreviewedRequest, setHasPreviewedRequest] = useState(false);
+  const [hasNavigated, setHasNavigated] = useState(false);
+  const [requestError, setRequestError] = useState<string | null>(null);
+  const [leadIdOverride, setLeadIdOverride] =
+    useState<MobileDemoLeadIdOverride | null>(null);
   const [announcement, setAnnouncement] = useState(copy.shell.demoNote);
+  const urlLeadId = useSyncExternalStore(
+    subscribeMobileDemoLeadId,
+    readMobileDemoLeadIdFromUrl,
+    getMobileDemoLeadIdServerSnapshot,
+  );
+  const createdLeadId = leadIdOverride ? leadIdOverride.id : urlLeadId;
+  const requestIdempotencyKeyRef = useRef<string | null>(null);
   const screenContainerRef = useRef<HTMLDivElement>(null);
-  const previousScreenRef = useRef<MobileScreen>(screen);
+  const renderedScreen = createdLeadId && !hasNavigated
+    ? MOBILE_SCREEN.STATUS
+    : screen;
+  const previousScreenRef = useRef<MobileScreen>(renderedScreen);
 
   const selectedProduct = useMemo(
     () => products.find((product) => product.id === selectedProductId) ?? firstProduct,
@@ -156,8 +187,8 @@ function MobileAppDemoReady({
   }, [products, selectionIds]);
 
   useEffect(() => {
-    if (previousScreenRef.current === screen) return;
-    previousScreenRef.current = screen;
+    if (previousScreenRef.current === renderedScreen) return;
+    previousScreenRef.current = renderedScreen;
 
     const screenContainer = screenContainerRef.current;
     screenContainer?.scrollTo({ top: 0 });
@@ -168,9 +199,10 @@ function MobileAppDemoReady({
     });
 
     return () => window.cancelAnimationFrame(frame);
-  }, [screen]);
+  }, [renderedScreen]);
 
   const handleScreenChange = useCallback((nextScreen: MobileScreen) => {
+    setHasNavigated(true);
     setScreen(nextScreen);
   }, []);
 
@@ -213,23 +245,75 @@ function MobileAppDemoReady({
       handleScreenChange(MOBILE_SCREEN.SELECTION);
       return;
     }
+    requestIdempotencyKeyRef.current = createMobileDemoIdempotencyKey();
+    setRequestError(null);
     handleScreenChange(MOBILE_SCREEN.REQUEST);
     setAnnouncement(`${copy.announcement.screenChanged}: ${copy.request.title}.`);
   }, [copy.announcement.screenChanged, copy.request.title, handleScreenChange, selectedProducts.length]);
 
-  const handleStatusPreview = useCallback(() => {
-    setHasPreviewedRequest(true);
+  const handleRequestConfirm = useCallback(() => {
+    if (selectedProducts.length === 0) return;
+
+    const idempotencyKey = requestIdempotencyKeyRef.current ??
+      createMobileDemoIdempotencyKey();
+    requestIdempotencyKeyRef.current = idempotencyKey;
+    setRequestError(null);
+
+    let result: ReturnType<typeof createDemoLead>;
+
+    try {
+      result = createDemoLead({
+        idempotencyKey,
+        channel:
+          platform === MOBILE_PLATFORM.IOS
+            ? DEMO_LEAD_CHANNEL.IOS
+            : DEMO_LEAD_CHANNEL.ANDROID,
+        locale:
+          locale === localeCode.ru
+            ? DEMO_LEAD_LOCALE.RU
+            : DEMO_LEAD_LOCALE.UZ,
+        audience:
+          audience === MOBILE_AUDIENCE.HOME
+            ? DEMO_LEAD_AUDIENCE.PRIVATE
+            : DEMO_LEAD_AUDIENCE.BUSINESS,
+        useCase:
+          audience === MOBILE_AUDIENCE.HOME
+            ? DEMO_LEAD_USE_CASE.HOME
+            : DEMO_LEAD_USE_CASE.OFFICE,
+        ownerToken: DEMO_LEAD_OWNER_TOKEN.OPERATOR,
+        productLines: selectedProducts.map((product) => ({
+          productId: product.id,
+          quantity: 1,
+        })),
+      });
+    } catch {
+      setRequestError(copy.request.saveError);
+      setAnnouncement(copy.announcement.requestSaveFailed);
+      return;
+    }
+
+    const didUpdateUrl = replaceMobileDemoLeadIdInUrl(result.lead.id);
+    setLeadIdOverride(didUpdateUrl ? null : { id: result.lead.id });
     handleScreenChange(MOBILE_SCREEN.STATUS);
-    setAnnouncement(copy.announcement.requestPreviewed);
-  }, [copy.announcement.requestPreviewed, handleScreenChange]);
+    setAnnouncement(copy.announcement.requestSaved);
+  }, [
+    audience,
+    copy.announcement.requestSaveFailed,
+    copy.announcement.requestSaved,
+    copy.request.saveError,
+    handleScreenChange,
+    locale,
+    platform,
+    selectedProducts,
+  ]);
 
   const handleBack = useCallback(() => {
-    const nextScreen = getBackScreen(screen);
+    const nextScreen = getBackScreen(renderedScreen);
     handleScreenChange(nextScreen);
     setAnnouncement(
       `${copy.announcement.screenChanged}: ${getScreenLabel(copy, nextScreen)}.`,
     );
-  }, [copy, handleScreenChange, screen]);
+  }, [copy, handleScreenChange, renderedScreen]);
 
   const handleReset = useCallback(() => {
     setPlatform(MOBILE_PLATFORM.IOS);
@@ -238,7 +322,10 @@ function MobileAppDemoReady({
     setSelectionIds([]);
     setProductGroup(MOBILE_PRODUCT_GROUP.ALL);
     setAudience(MOBILE_AUDIENCE.HOME);
-    setHasPreviewedRequest(false);
+    requestIdempotencyKeyRef.current = null;
+    setRequestError(null);
+    const didUpdateUrl = replaceMobileDemoLeadIdInUrl(null);
+    setLeadIdOverride(didUpdateUrl ? null : { id: null });
     setAnnouncement(copy.announcement.reset);
   }, [copy.announcement.reset, firstProduct.id, handleScreenChange]);
 
@@ -246,10 +333,11 @@ function MobileAppDemoReady({
     <ActiveMobileScreen
       audience={audience}
       copy={copy}
-      hasPreviewedRequest={hasPreviewedRequest}
+      createdLeadId={createdLeadId}
+      requestError={requestError}
       productGroup={productGroup}
       products={products}
-      screen={screen}
+      screen={renderedScreen}
       selectedProduct={selectedProduct}
       selectedProducts={selectedProducts}
       selectionIds={selectionIds}
@@ -263,10 +351,10 @@ function MobileAppDemoReady({
       onProductRemove={handleProductRemove}
       onRequestOpen={handleRequestOpen}
       onSelectionOpen={handleSelectionOpen}
-      onStatusPreview={handleStatusPreview}
+      onRequestConfirm={handleRequestConfirm}
     />
   );
-  const activeNavScreen = getActiveNavScreen(screen);
+  const activeNavScreen = getActiveNavScreen(renderedScreen);
 
   return (
     <div className="site-grid relative min-h-svh overflow-hidden px-4 py-6 max-[430px]:p-0 lg:px-8 lg:py-8">
@@ -275,6 +363,7 @@ function MobileAppDemoReady({
       <div className="relative mx-auto grid min-h-[calc(100svh-4rem)] max-w-[1420px] items-center gap-12 lg:grid-cols-[minmax(0,1fr)_430px] xl:gap-20">
         <PresentationPanel
           copy={copy}
+          createdLeadId={createdLeadId}
           locale={locale}
           platform={platform}
           onPlatformChange={setPlatform}
@@ -284,6 +373,7 @@ function MobileAppDemoReady({
           <DeviceFrame
             activeNavScreen={activeNavScreen}
             copy={copy}
+            createdLeadId={createdLeadId}
             locale={locale}
             platform={platform}
             screenContainerRef={screenContainerRef}
@@ -305,7 +395,8 @@ function MobileAppDemoReady({
 interface RenderScreenInput {
   audience: MobileAudience;
   copy: MobileDemoCopy;
-  hasPreviewedRequest: boolean;
+  createdLeadId: string | null;
+  requestError: string | null;
   productGroup: MobileProductGroup;
   products: readonly MobileSafeProductDto[];
   screen: MobileScreen;
@@ -322,7 +413,7 @@ interface RenderScreenInput {
   onProductRemove: (productId: string) => void;
   onRequestOpen: () => void;
   onSelectionOpen: () => void;
-  onStatusPreview: () => void;
+  onRequestConfirm: () => void;
 }
 
 function ActiveMobileScreen(input: RenderScreenInput): ReactNode {
@@ -368,9 +459,10 @@ function ActiveMobileScreen(input: RenderScreenInput): ReactNode {
         copy={input.copy}
         products={input.selectedProducts}
         audience={input.audience}
+        errorMessage={input.requestError}
         onAudienceChange={input.onAudienceChange}
         onBack={input.onBack}
-        onStatusPreview={input.onStatusPreview}
+        onRequestConfirm={input.onRequestConfirm}
       />
     );
   }
@@ -378,7 +470,7 @@ function ActiveMobileScreen(input: RenderScreenInput): ReactNode {
     return (
       <StatusScreen
         copy={input.copy}
-        hasPreviewedRequest={input.hasPreviewedRequest}
+        leadId={input.createdLeadId}
         onCatalogOpen={input.onCatalogOpen}
       />
     );
@@ -398,6 +490,7 @@ function ActiveMobileScreen(input: RenderScreenInput): ReactNode {
 
 function PresentationPanel({
   copy,
+  createdLeadId,
   locale,
   platform,
   onPlatformChange,
@@ -440,8 +533,18 @@ function PresentationPanel({
             onChange={onPlatformChange}
           />
           <nav className="mt-5 flex items-center gap-2" aria-label={copy.shell.localeLabel}>
-            <LocaleLink locale={localeCode.ru} activeLocale={locale} label="RU" />
-            <LocaleLink locale={localeCode.uz} activeLocale={locale} label="UZ" />
+            <LocaleLink
+              locale={localeCode.ru}
+              activeLocale={locale}
+              label="RU"
+              leadId={createdLeadId}
+            />
+            <LocaleLink
+              locale={localeCode.uz}
+              activeLocale={locale}
+              label="UZ"
+              leadId={createdLeadId}
+            />
           </nav>
         </div>
       </div>
@@ -464,6 +567,7 @@ function PresentationPanel({
 function DeviceFrame({
   activeNavScreen,
   copy,
+  createdLeadId,
   locale,
   platform,
   screenContainerRef,
@@ -490,8 +594,20 @@ function DeviceFrame({
             ZETA.UZ
           </div>
           <nav className="flex lg:hidden" aria-label={copy.shell.localeLabel}>
-            <LocaleLink locale={localeCode.ru} activeLocale={locale} label="RU" compact />
-            <LocaleLink locale={localeCode.uz} activeLocale={locale} label="UZ" compact />
+            <LocaleLink
+              locale={localeCode.ru}
+              activeLocale={locale}
+              label="RU"
+              leadId={createdLeadId}
+              compact
+            />
+            <LocaleLink
+              locale={localeCode.uz}
+              activeLocale={locale}
+              label="UZ"
+              leadId={createdLeadId}
+              compact
+            />
           </nav>
         </div>
         <PlatformToggle
@@ -576,11 +692,13 @@ function LocaleLink({
   locale,
   activeLocale,
   label,
+  leadId,
   compact = false,
 }: {
   locale: Locale;
   activeLocale: Locale;
   label: string;
+  leadId: string | null;
   compact?: boolean;
 }) {
   const isActive = locale === activeLocale;
@@ -588,7 +706,7 @@ function LocaleLink({
 
   return (
     <Link
-      href={localePath(locale, "/mobile-app")}
+      href={getMobileDemoLocaleHref(locale, leadId)}
       hrefLang={htmlLang(locale)}
       lang={locale === localeCode.ru ? "ru" : "uz-Latn"}
       aria-current={isActive ? "page" : undefined}
@@ -733,4 +851,72 @@ function getNavStyle(
   return isActive
     ? "bg-ink text-cream"
     : "bg-paper text-steel hover:bg-cream hover:text-ink";
+}
+
+function createMobileDemoIdempotencyKey(): string {
+  const randomId = globalThis.crypto?.randomUUID?.() ??
+    `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+  return `mobile-demo:${randomId}`;
+}
+
+function readMobileDemoLeadIdFromUrl(): string | null {
+  const leadId = new URL(window.location.href).searchParams.get(
+    MOBILE_DEMO_LEAD_QUERY_PARAM,
+  );
+  return leadId &&
+    leadId.length <= 160 &&
+    /^DEMO-LOCAL-LEAD-[A-Z0-9-]+$/.test(leadId)
+    ? leadId
+    : null;
+}
+
+function replaceMobileDemoLeadIdInUrl(leadId: string | null): boolean {
+  try {
+    const url = new URL(window.location.href);
+    if (leadId) {
+      url.searchParams.set(MOBILE_DEMO_LEAD_QUERY_PARAM, leadId);
+    } else {
+      url.searchParams.delete(MOBILE_DEMO_LEAD_QUERY_PARAM);
+    }
+    window.history.replaceState(
+      window.history.state,
+      "",
+      `${url.pathname}${url.search}${url.hash}`,
+    );
+  } catch {
+    return false;
+  }
+
+  mobileDemoUrlListeners.forEach((listener) => {
+    try {
+      listener();
+    } catch {
+      // The registry write has already succeeded; a UI subscriber must not
+      // turn that persisted success into a failed-save message.
+    }
+  });
+  return true;
+}
+
+function subscribeMobileDemoLeadId(listener: () => void): () => void {
+  mobileDemoUrlListeners.add(listener);
+  window.addEventListener("popstate", listener);
+  return () => {
+    mobileDemoUrlListeners.delete(listener);
+    window.removeEventListener("popstate", listener);
+  };
+}
+
+function getMobileDemoLeadIdServerSnapshot(): null {
+  return null;
+}
+
+function getMobileDemoLocaleHref(
+  locale: Locale,
+  leadId: string | null,
+): string {
+  const pathname = localePath(locale, "/mobile-app");
+  return leadId
+    ? `${pathname}?${MOBILE_DEMO_LEAD_QUERY_PARAM}=${encodeURIComponent(leadId)}`
+    : pathname;
 }

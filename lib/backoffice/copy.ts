@@ -23,7 +23,7 @@ const russianCopy: BackofficeCopy = {
     operatorLabel: "Демо-координатор",
     environmentLabel: "Не подключено",
     demoBannerTitle: "DEMO DATA",
-    demoBannerText: "Данные вымышлены. Ничего не сохраняется и не синхронизируется.",
+    demoBannerText: "Операционные записи вымышлены и не сохраняются. Локальные демо-заявки и их статусы хранятся только в этом браузере; синхронизации нет.",
   },
   navigation: {
     overview: "Обзор",
@@ -103,7 +103,7 @@ const uzbekCopy: BackofficeCopy = {
     operatorLabel: "Demo-koordinator",
     environmentLabel: "Ulanmagan",
     demoBannerTitle: "DEMO DATA",
-    demoBannerText: "Ma’lumotlar xayoliy. Hech narsa saqlanmaydi va sinxronlanmaydi.",
+    demoBannerText: "Operatsion yozuvlar xayoliy va saqlanmaydi. Mahalliy demo murojaatlar va ularning holati faqat shu brauzerda saqlanadi; sinxronlash yo‘q.",
   },
   navigation: {
     overview: "Umumiy ko‘rinish",

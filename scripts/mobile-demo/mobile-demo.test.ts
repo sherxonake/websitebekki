@@ -15,8 +15,10 @@ import {
 import { mobileDemoCopy } from "../../lib/mobile-demo/copy";
 import { createMobileDemoMetadata } from "../../lib/mobile-demo/metadata";
 import { getMobileDemoWorkspace } from "../../lib/mobile-demo/repository";
+import { DEMO_LEAD_STATUS } from "../../lib/demo-leads/types";
 import {
   MOBILE_DEMO_PATH,
+  MOBILE_DEMO_LEAD_QUERY_PARAM,
   MOBILE_SAFE_PRODUCT_FIELDS,
 } from "../../lib/mobile-demo/types";
 import { isMobileDemoRequestPath, proxy } from "../../proxy";
@@ -52,17 +54,31 @@ test("RU and Uzbek Latin mobile copy have exact populated parity", () => {
     uzbek.common.priceAvailabilityPending,
     "Narx va mavjudlik aniqlanmoqda",
   );
-  assert.match(russian.request.submitNotice, /ничего не отправляет и не сохраняет/i);
-  assert.match(uzbek.request.submitNotice, /hech narsa yubormaydi yoki saqlamaydi/i);
-  assert.equal(russian.status.notOrder, "Запрос не отправлен");
-  assert.equal(
-    russian.status.paymentNotice,
-    "Номер заказа не создан, оплата не проводилась.",
+  assert.match(russian.request.submitNotice, /сохранит.*только.*браузер/i);
+  assert.match(russian.request.submitNotice, /ничего не отправится/i);
+  assert.match(uzbek.request.submitNotice, /faqat shu brauzer.*saqlaydi/i);
+  assert.match(uzbek.request.submitNotice, /hech narsa yuborilmaydi/i);
+  assert.match(russian.status.notOrder, /ZETA/);
+  assert.match(russian.status.paymentNotice, /не реальный заказ/i);
+  assert.match(russian.status.registryNotice, /только.*браузер/i);
+  assert.match(uzbek.status.notOrder, /ZETA/);
+  assert.match(uzbek.status.paymentNotice, /haqiqiy buyurtma emas/i);
+  assert.match(uzbek.status.registryNotice, /faqat shu brauzer/i);
+  assert.match(russian.status.unavailableValue, /недоступна.*браузере/i);
+  assert.match(russian.status.unavailableNotice, /другом браузере/i);
+  assert.match(uzbek.status.unavailableValue, /brauzerda mavjud emas/i);
+  assert.match(uzbek.status.unavailableNotice, /boshqa brauzerda/i);
+  assert.match(russian.request.saveError, /не удалось сохранить/i);
+  assert.match(russian.request.saveError, /подборка не удалена/i);
+  assert.match(uzbek.request.saveError, /saqlab bo‘lmad/i);
+  assert.match(uzbek.request.saveError, /Tanlov o‘chirilmagan/i);
+  assert.deepEqual(
+    Object.keys(russian.status.statusLabels).sort(),
+    Object.values(DEMO_LEAD_STATUS).sort(),
   );
-  assert.equal(uzbek.status.notOrder, "So‘rov yuborilmadi");
-  assert.equal(
-    uzbek.status.paymentNotice,
-    "Buyurtma raqami yaratilmagan, to‘lov amalga oshirilmagan.",
+  assert.deepEqual(
+    Object.keys(uzbek.status.statusLabels).sort(),
+    Object.values(DEMO_LEAD_STATUS).sort(),
   );
   assert.match(russian.home.skuZero, /^0 /);
   assert.match(uzbek.home.skuZero, /0 ta/);
@@ -112,9 +128,11 @@ test("server repository owns snapshot access and client receives no catalog sour
   );
 });
 
-test("mobile demo has no request, persistence, PII-input or external-contact surface", async () => {
+test("mobile demo uses only the imported local registry and has no network, direct storage, PII-input or external-contact surface", async () => {
   const sources = await Promise.all(mobileDemoFiles.map(readOwnedFile));
   const clientSources = sources.slice(2, 5).join("\n");
+  const appSource = sources[2] ?? "";
+  const screensSource = sources[3] ?? "";
 
   assert.doesNotMatch(clientSources, forbiddenRuntimeApi);
   assert.match('fetch("/api/demo")', forbiddenRuntimeApi);
@@ -123,6 +141,18 @@ test("mobile demo has no request, persistence, PII-input or external-contact sur
   assert.doesNotMatch(clientSources, /href\s*=\s*["'{`](?:tel:|mailto:)/i);
   assert.doesNotMatch(clientSources, /\b(?:POST|PUT|PATCH|DELETE)\b/);
   assert.doesNotMatch(clientSources, /app\/api|route\.ts|action=/i);
+  assert.match(
+    appSource,
+    /import \{ createDemoLead \} from "@\/lib\/demo-leads\/client-store"/,
+  );
+  assert.match(
+    screensSource,
+    /import \{ useDemoLeads \} from "@\/lib\/demo-leads\/use-demo-leads"/,
+  );
+  assert.doesNotMatch(
+    clientSources,
+    /(?:window\.)?(?:localStorage|sessionStorage)\s*[.[]/,
+  );
   assert.match(clientSources, /useState/);
   assert.match(clientSources, /min-h-11/);
   assert.match(clientSources, /copy\.common\.demoBadge/);
@@ -130,6 +160,108 @@ test("mobile demo has no request, persistence, PII-input or external-contact sur
   assert.match(clientSources, /data-mobile-screen-heading/);
   assert.match(clientSources, /focus\(\{ preventScroll: true \}\)/);
   assert.match(clientSources, /aria-current=\{isActive \? "page"/);
+});
+
+test("mobile confirmation creates and retains the exact no-PII local lead contract", async () => {
+  const [appSource, screensSource] = await Promise.all([
+    readOwnedFile("components/mobile-demo/mobile-app-demo.tsx"),
+    readOwnedFile("components/mobile-demo/mobile-app-screens.tsx"),
+  ]);
+
+  assert.match(appSource, /requestIdempotencyKey/);
+  assert.match(
+    appSource,
+    /requestIdempotencyKeyRef\.current = createMobileDemoIdempotencyKey\(\)/,
+  );
+  assert.match(appSource, /createDemoLead\(\{/);
+  assert.match(appSource, /DEMO_LEAD_CHANNEL\.IOS/);
+  assert.match(appSource, /DEMO_LEAD_CHANNEL\.ANDROID/);
+  assert.match(appSource, /DEMO_LEAD_LOCALE\.RU/);
+  assert.match(appSource, /DEMO_LEAD_LOCALE\.UZ/);
+  assert.match(appSource, /DEMO_LEAD_AUDIENCE\.PRIVATE/);
+  assert.match(appSource, /DEMO_LEAD_AUDIENCE\.BUSINESS/);
+  assert.match(appSource, /DEMO_LEAD_USE_CASE\.HOME/);
+  assert.match(appSource, /DEMO_LEAD_USE_CASE\.OFFICE/);
+  assert.match(appSource, /ownerToken: DEMO_LEAD_OWNER_TOKEN\.OPERATOR/);
+  assert.match(
+    appSource,
+    /productLines: selectedProducts\.map\([\s\S]*productId: product\.id,\s*quantity: 1,/,
+  );
+  assert.match(
+    appSource,
+    /replaceMobileDemoLeadIdInUrl\(result\.lead\.id\)/,
+  );
+  const createCatchIndex = appSource.indexOf("    } catch {", appSource.indexOf("result = createDemoLead"));
+  const urlUpdateIndex = appSource.indexOf(
+    "replaceMobileDemoLeadIdInUrl(result.lead.id)",
+  );
+  assert.ok(createCatchIndex > -1 && urlUpdateIndex > createCatchIndex);
+  assert.doesNotMatch(
+    appSource.slice(createCatchIndex, urlUpdateIndex),
+    /replaceMobileDemoLeadIdInUrl/,
+  );
+  assert.match(appSource, /setLeadIdOverride\(didUpdateUrl \? null : \{ id: result\.lead\.id \}\)/);
+  assert.match(appSource, /setRequestError\(copy\.request\.saveError\)/);
+  assert.match(screensSource, /errorMessage \? \([\s\S]*role="alert"/);
+  assert.doesNotMatch(appSource, /regionCode\s*:/);
+  assert.doesNotMatch(
+    appSource,
+    /\b(?:name|phone|email|address|comment|price|stock|payment|amount|total)\s*:/i,
+  );
+
+  assert.match(screensSource, /const demoLeads = useDemoLeads\(\)/);
+  assert.match(screensSource, /candidate\.id === leadId/);
+  assert.match(screensSource, /leadId\s*\? copy\.status\.unavailableValue/);
+  assert.match(screensSource, /copy\.status\.localIdUnavailable/);
+  assert.match(screensSource, /copy\.status\.unavailableNotice/);
+  assert.match(screensSource, /copy\.status\.statusLabels\[lead\.currentStatus\]/);
+  assert.match(screensSource, /copy\.status\.registryNotice/);
+});
+
+test("mobile request URL restores exactly one local lead and reset removes only its query pointer", async () => {
+  const [appSource, typesSource] = await Promise.all([
+    readOwnedFile("components/mobile-demo/mobile-app-demo.tsx"),
+    readOwnedFile("lib/mobile-demo/types.ts"),
+  ]);
+
+  assert.equal(MOBILE_DEMO_LEAD_QUERY_PARAM, "demoLead");
+  assert.match(typesSource, /MOBILE_DEMO_LEAD_QUERY_PARAM = "demoLead"/);
+  assert.match(
+    appSource,
+    /new URL\(window\.location\.href\)\.searchParams\.get\([\s\S]*MOBILE_DEMO_LEAD_QUERY_PARAM/,
+  );
+  assert.match(appSource, /leadId\.length <= 160/);
+  assert.match(
+    appSource,
+    /useSyncExternalStore\([\s\S]*readMobileDemoLeadIdFromUrl/,
+  );
+  assert.match(appSource, /createdLeadId && !hasNavigated[\s\S]*MOBILE_SCREEN\.STATUS/);
+  assert.match(
+    appSource,
+    /url\.searchParams\.set\(MOBILE_DEMO_LEAD_QUERY_PARAM, leadId\)/,
+  );
+  assert.match(
+    appSource,
+    /url\.searchParams\.delete\(MOBILE_DEMO_LEAD_QUERY_PARAM\)/,
+  );
+  assert.match(
+    appSource,
+    /function replaceMobileDemoLeadIdInUrl\(leadId: string \| null\): boolean \{\s*try \{/,
+  );
+  assert.match(appSource, /catch \{\s*return false;\s*\}/);
+  assert.match(
+    appSource,
+    /handleReset[\s\S]*replaceMobileDemoLeadIdInUrl\(null\)/,
+  );
+  assert.match(
+    appSource,
+    /getMobileDemoLocaleHref\(locale, leadId\)/,
+  );
+  assert.match(
+    appSource,
+    /`\$\{pathname\}\?\$\{MOBILE_DEMO_LEAD_QUERY_PARAM\}=\$\{encodeURIComponent\(leadId\)\}`/,
+  );
+  assert.doesNotMatch(appSource, /resetDemoLeads/);
 });
 
 test("route is isolated, private, canonical and absent from public navigation", async () => {

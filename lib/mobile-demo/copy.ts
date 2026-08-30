@@ -1,4 +1,5 @@
 import { localeCode, type Locale } from "@/i18n/config";
+import { DEMO_LEAD_STATUS } from "@/lib/demo-leads/types";
 import {
   MOBILE_PRODUCT_GROUP,
   type MobileDemoCopy,
@@ -19,7 +20,7 @@ const russianCopy: MobileDemoCopy = {
     platformLabel: "Оболочка устройства",
     localeLabel: "Язык макета",
     demoNote:
-      "Интерактивный макет: данные не отправляются, не сохраняются и исчезают после обновления страницы.",
+      "Интерактивный макет: демо-заявки сохраняются только в реестре этого браузера. В ZETA ничего не отправляется; реальный заказ и оплата не создаются.",
     reset: "Начать сначала",
     devicePreview: "Интерактивный экран приложения",
     flowSteps: [
@@ -41,7 +42,7 @@ const russianCopy: MobileDemoCopy = {
     priceAvailabilityPending: "Цена и наличие уточняются",
     selectionCount: "В подборке",
     demoBadge: "Демо",
-    demoNotice: "Данные не отправляются и не сохраняются",
+    demoNotice: "Локальное демо: в ZETA ничего не отправляется",
   },
   nav: {
     label: "Основные разделы приложения",
@@ -100,7 +101,7 @@ const russianCopy: MobileDemoCopy = {
     emptyText: "Откройте каталог и добавьте подходящие модели.",
     emptyCta: "Выбрать технику",
     requestCta: "Перейти к демо-запросу",
-    localOnly: "Подборка хранится только в памяти этой вкладки и никуда не отправляется.",
+    localOnly: "Подборка хранится в памяти этой вкладки. После подтверждения создаётся только локальная демо-заявка.",
   },
   request: {
     eyebrow: "04 / DEMO REQUEST",
@@ -115,24 +116,36 @@ const russianCopy: MobileDemoCopy = {
     regionValue: "Не запрашиваются в демо",
     commercialLabel: "Цена и наличие",
     commercialValue: "Будет уточнять оператор",
-    cta: "Показать сценарий статуса",
-    submitNotice: "Нажатие ничего не отправляет и не сохраняет.",
+    cta: "Сохранить локальную демо-заявку",
+    submitNotice:
+      "Нажатие сохранит демо-заявку только в реестре этого браузера. В ZETA ничего не отправится; заказ и оплата не создаются.",
+    saveError:
+      "Не удалось сохранить демо-заявку в хранилище этого браузера. Подборка не удалена; разрешите локальное хранение и попробуйте снова.",
   },
   status: {
     eyebrow: "05 / STATUS",
-    title: "Сценарий статуса",
-    intro: "Будущая последовательность после отправки настоящего запроса.",
-    idleValue: "Демонстрация будущего статуса",
-    notOrder: "Запрос не отправлен",
-    paymentNotice: "Номер заказа не создан, оплата не проводилась.",
-    currentLabel: "Текущий показ",
-    currentValue: "Локальный экран подтверждения",
-    steps: [
-      "Подборка сформирована на экране",
-      "Проверка цены и наличия",
-      "Связь с клиентом",
-      "Согласование условий",
-    ],
+    title: "Локальный статус",
+    intro: "Статус этой демо-заявки обновляется из локального CRM-реестра браузера.",
+    idleValue: "Локальная демо-заявка ещё не создана",
+    unavailableValue: "Демо-заявка недоступна в этом браузере",
+    localIdLabel: "ID локальной демо-заявки",
+    localIdIdle: "Ещё не создан",
+    localIdUnavailable: "Недоступен в этом браузере",
+    notOrder: "Не отправлено в ZETA",
+    paymentNotice: "Это не реальный заказ; заказ и оплата не создавались.",
+    registryNotice:
+      "Сохранено только в демо-реестре этого браузера. Данные не отправлены в ZETA и недоступны на другом устройстве.",
+    unavailableNotice:
+      "В URL указан локальный demo-ID, но соответствующей заявки нет в реестре этого браузера. Она могла быть создана в другом браузере или удалена из локального реестра.",
+    currentLabel: "Текущий локальный статус",
+    statusLabels: {
+      [DEMO_LEAD_STATUS.NEW]: "Новая демо-заявка",
+      [DEMO_LEAD_STATUS.CONTACT]: "Контакт — демо-этап",
+      [DEMO_LEAD_STATUS.REQUEST_CONFIRMATION]: "Подтверждение запроса",
+      [DEMO_LEAD_STATUS.AVAILABILITY_CHECK]: "Проверка наличия",
+      [DEMO_LEAD_STATUS.DELIVERY_ALIGNMENT]: "Согласование доставки",
+      [DEMO_LEAD_STATUS.COMPLETE]: "Демо завершено",
+    },
     restart: "Вернуться в каталог",
   },
   announcement: {
@@ -140,7 +153,9 @@ const russianCopy: MobileDemoCopy = {
     added: "Модель добавлена в локальную подборку",
     removed: "Модель удалена из локальной подборки",
     reset: "Демо начато сначала",
-    requestPreviewed: "Открыт локальный сценарий статуса. Запрос не отправлен.",
+    requestSaved: "Локальная демо-заявка сохранена в этом браузере и не отправлена в ZETA.",
+    requestSaveFailed:
+      "Локальная демо-заявка не сохранена. Подборка осталась без изменений.",
   },
 };
 
@@ -159,7 +174,7 @@ const uzbekCopy: MobileDemoCopy = {
     platformLabel: "Qurilma qobig‘i",
     localeLabel: "Maket tili",
     demoNote:
-      "Interaktiv maket: ma’lumot yuborilmaydi, saqlanmaydi va sahifa yangilanganda yo‘qoladi.",
+      "Interaktiv maket: demo-murojaatlar faqat shu brauzer reyestrida saqlanadi. ZETA’ga hech narsa yuborilmaydi; haqiqiy buyurtma va to‘lov yaratilmaydi.",
     reset: "Boshidan boshlash",
     devicePreview: "Ilovaning interaktiv ekrani",
     flowSteps: [
@@ -181,7 +196,7 @@ const uzbekCopy: MobileDemoCopy = {
     priceAvailabilityPending: "Narx va mavjudlik aniqlanmoqda",
     selectionCount: "Tanlovda",
     demoBadge: "Demo",
-    demoNotice: "Ma’lumot yuborilmaydi va saqlanmaydi",
+    demoNotice: "Mahalliy demo: ZETA’ga hech narsa yuborilmaydi",
   },
   nav: {
     label: "Ilovaning asosiy bo‘limlari",
@@ -240,7 +255,7 @@ const uzbekCopy: MobileDemoCopy = {
     emptyText: "Katalogni oching va mos modellarni qo‘shing.",
     emptyCta: "Texnika tanlash",
     requestCta: "Demo-so‘rovga o‘tish",
-    localOnly: "Tanlov faqat shu oynaning xotirasida turadi va hech qayerga yuborilmaydi.",
+    localOnly: "Tanlov shu oynaning xotirasida turadi. Tasdiqlangach faqat mahalliy demo-murojaat yaratiladi.",
   },
   request: {
     eyebrow: "04 / DEMO REQUEST",
@@ -255,24 +270,36 @@ const uzbekCopy: MobileDemoCopy = {
     regionValue: "Demoda so‘ralmaydi",
     commercialLabel: "Narx va mavjudlik",
     commercialValue: "Operator keyin aniqlaydi",
-    cta: "Holat ssenariysini ko‘rsatish",
-    submitNotice: "Bosish hech narsa yubormaydi yoki saqlamaydi.",
+    cta: "Mahalliy demo-murojaatni saqlash",
+    submitNotice:
+      "Bosish demo-murojaatni faqat shu brauzer reyestrida saqlaydi. ZETA’ga hech narsa yuborilmaydi; buyurtma va to‘lov yaratilmaydi.",
+    saveError:
+      "Demo-murojaatni ushbu brauzer xotirasiga saqlab bo‘lmadi. Tanlov o‘chirilmagan; mahalliy saqlashga ruxsat berib, qayta urinib ko‘ring.",
   },
   status: {
     eyebrow: "05 / STATUS",
-    title: "Holat ssenariysi",
-    intro: "Haqiqiy so‘rov yuborilgandan keyingi bo‘lajak ketma-ketlik.",
-    idleValue: "Kelajakdagi holat namoyishi",
-    notOrder: "So‘rov yuborilmadi",
-    paymentNotice: "Buyurtma raqami yaratilmagan, to‘lov amalga oshirilmagan.",
-    currentLabel: "Joriy ko‘rinish",
-    currentValue: "Mahalliy tasdiqlash ekrani",
-    steps: [
-      "Tanlov ekranda shakllandi",
-      "Narx va mavjudlikni tekshirish",
-      "Mijoz bilan bog‘lanish",
-      "Shartlarni kelishish",
-    ],
+    title: "Mahalliy holat",
+    intro: "Bu demo-murojaat holati brauzerdagi mahalliy CRM reyestridan yangilanadi.",
+    idleValue: "Mahalliy demo-murojaat hali yaratilmagan",
+    unavailableValue: "Demo-murojaat bu brauzerda mavjud emas",
+    localIdLabel: "Mahalliy demo-murojaat ID si",
+    localIdIdle: "Hali yaratilmagan",
+    localIdUnavailable: "Bu brauzerda mavjud emas",
+    notOrder: "ZETA’ga yuborilmagan",
+    paymentNotice: "Bu haqiqiy buyurtma emas; buyurtma va to‘lov yaratilmagan.",
+    registryNotice:
+      "Faqat shu brauzerning demo-reyestrida saqlangan. Ma’lumot ZETA’ga yuborilmagan va boshqa qurilmada ko‘rinmaydi.",
+    unavailableNotice:
+      "URL ichida mahalliy demo-ID bor, ammo unga mos murojaat bu brauzer reyestrida topilmadi. U boshqa brauzerda yaratilgan yoki mahalliy reyestrdan o‘chirilgan bo‘lishi mumkin.",
+    currentLabel: "Joriy mahalliy holat",
+    statusLabels: {
+      [DEMO_LEAD_STATUS.NEW]: "Yangi demo-murojaat",
+      [DEMO_LEAD_STATUS.CONTACT]: "Aloqa — demo-bosqich",
+      [DEMO_LEAD_STATUS.REQUEST_CONFIRMATION]: "Murojaatni tasdiqlash",
+      [DEMO_LEAD_STATUS.AVAILABILITY_CHECK]: "Mavjudlikni tekshirish",
+      [DEMO_LEAD_STATUS.DELIVERY_ALIGNMENT]: "Yetkazib berishni kelishish",
+      [DEMO_LEAD_STATUS.COMPLETE]: "Demo yakunlandi",
+    },
     restart: "Katalogga qaytish",
   },
   announcement: {
@@ -280,7 +307,9 @@ const uzbekCopy: MobileDemoCopy = {
     added: "Model mahalliy tanlovga qo‘shildi",
     removed: "Model mahalliy tanlovdan olib tashlandi",
     reset: "Demo boshidan boshlandi",
-    requestPreviewed: "Mahalliy holat ssenariysi ochildi. So‘rov yuborilmadi.",
+    requestSaved: "Mahalliy demo-murojaat shu brauzerda saqlandi va ZETA’ga yuborilmadi.",
+    requestSaveFailed:
+      "Mahalliy demo-murojaat saqlanmadi. Tanlov o‘zgarishsiz qoldi.",
   },
 };
 

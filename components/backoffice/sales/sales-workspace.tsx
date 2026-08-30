@@ -1,16 +1,26 @@
 "use client";
 
 import { RotateCcw, ShieldAlert } from "lucide-react";
-import { useCallback, useMemo, useState } from "react";
+import Link from "next/link";
+import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import { CallPanel } from "@/components/backoffice/sales/call-panel";
 import { CustomerSummary } from "@/components/backoffice/sales/customer-summary";
 import { OrderLines } from "@/components/backoffice/sales/order-lines";
 import { OrderQueue } from "@/components/backoffice/sales/order-queue";
 import { StatusTimeline } from "@/components/backoffice/sales/status-timeline";
-import type { Locale } from "@/i18n/config";
+import { localePath, type Locale } from "@/i18n/config";
+import { transitionDemoLead } from "@/lib/demo-leads/client-store";
+import { canTransitionDemoLeadStatus } from "@/lib/demo-leads/core";
 import {
+  DEMO_LEAD_ACTOR_TOKEN,
+  type DemoLead,
+} from "@/lib/demo-leads/types";
+import { useDemoLeads } from "@/lib/demo-leads/use-demo-leads";
+import {
+  SALES_CASE_ORIGIN,
   SALES_CHANNEL_FILTER_ID,
   SALES_MOBILE_PANEL_ID,
+  type SalesCaseDto,
   type SalesChannelFilterId,
   type SalesCopy,
   type SalesDemoCaseDto,
@@ -25,10 +35,12 @@ interface SalesWorkspaceProps {
   products: readonly SalesSafeProductDto[];
   copy: SalesCopy;
   locale: Locale;
+  requestedLeadId?: string | null;
+  hasRequestedLead?: boolean;
 }
 
 interface SalesWorkspaceReadyProps extends SalesWorkspaceProps {
-  initialCase: SalesDemoCaseDto;
+  initialCase: SalesCaseDto;
 }
 
 export function SalesWorkspace({
@@ -36,10 +48,12 @@ export function SalesWorkspace({
   products,
   copy,
   locale,
+  requestedLeadId = null,
+  hasRequestedLead = false,
 }: SalesWorkspaceProps) {
-  const initialCase = cases.at(0);
+  const firstFixture = cases.at(0);
 
-  if (!initialCase) {
+  if (!firstFixture) {
     return (
       <section className="site-grid min-h-[32rem] p-5 sm:p-8" role="status">
         <div className="mx-auto max-w-2xl border border-line bg-paper p-6 sm:p-10">
@@ -57,7 +71,9 @@ export function SalesWorkspace({
       products={products}
       copy={copy}
       locale={locale}
-      initialCase={initialCase}
+      requestedLeadId={requestedLeadId}
+      hasRequestedLead={hasRequestedLead}
+      initialCase={toFixtureSalesCase(firstFixture)}
     />
   );
 }
@@ -68,8 +84,31 @@ function SalesWorkspaceReady({
   copy,
   locale,
   initialCase,
+  requestedLeadId = null,
+  hasRequestedLead = false,
 }: SalesWorkspaceReadyProps) {
-  const [selectedCaseId, setSelectedCaseId] = useState(initialCase.id);
+  const hasExplicitRequest = hasRequestedLead || requestedLeadId !== null;
+  const localLeads = useDemoLeads();
+  const isHydrated = useSyncExternalStore(
+    subscribeToHydration,
+    getHydratedClientSnapshot,
+    getHydratedServerSnapshot,
+  );
+  const fixtureCases = useMemo(
+    () => cases.map(toFixtureSalesCase),
+    [cases],
+  );
+  const localCases = useMemo(
+    () => localLeads.map((lead) => toLocalSalesCase(lead, locale)),
+    [localLeads, locale],
+  );
+  const workspaceCases = useMemo(
+    () => [...localCases, ...fixtureCases],
+    [fixtureCases, localCases],
+  );
+  const [selectedCaseId, setSelectedCaseId] = useState(
+    hasExplicitRequest ? requestedLeadId ?? "" : initialCase.id,
+  );
   const [channelFilter, setChannelFilter] = useState<SalesChannelFilterId>(
     SALES_CHANNEL_FILTER_ID.ALL,
   );
@@ -79,33 +118,78 @@ function SalesWorkspaceReady({
   );
   const [timelineByCase, setTimelineByCase] = useState<
     Readonly<Record<string, SalesTimelineStepId>>
-  >(() => createInitialTimelineState(cases));
+  >(() => createInitialTimelineState(fixtureCases));
   const [tasksByCase, setTasksByCase] = useState<
     Readonly<Record<string, readonly SalesTaskId[]>>
   >(() => createInitialTaskState(cases));
   const [isScriptOpen, setIsScriptOpen] = useState(false);
   const [announcement, setAnnouncement] = useState(copy.page.demoNotice);
+  const [transitionError, setTransitionError] = useState<string | null>(null);
 
+  const requestedCase = useMemo(
+    () => requestedLeadId
+      ? workspaceCases.find((demoCase) => demoCase.id === requestedLeadId) ?? null
+      : null,
+    [requestedLeadId, workspaceCases],
+  );
   const selectedCase = useMemo(
-    () => cases.find((demoCase) => demoCase.id === selectedCaseId) ?? initialCase,
-    [cases, initialCase, selectedCaseId],
+    () => workspaceCases.find((demoCase) => demoCase.id === selectedCaseId) ??
+      (hasExplicitRequest ? requestedCase : initialCase),
+    [hasExplicitRequest, initialCase, requestedCase, selectedCaseId, workspaceCases],
   );
   const filteredCases = useMemo(
-    () => filterDemoCases(cases, channelFilter, query, copy.customer.customerNamePrefix),
-    [cases, channelFilter, query, copy.customer.customerNamePrefix],
+    () => filterDemoCases(
+      workspaceCases,
+      channelFilter,
+      query,
+      copy.customer.customerNamePrefix,
+      copy.customer.localCustomerName,
+    ),
+    [
+      workspaceCases,
+      channelFilter,
+      query,
+      copy.customer.customerNamePrefix,
+      copy.customer.localCustomerName,
+    ],
   );
   const completedTaskIds = useMemo(
-    () => new Set(tasksByCase[selectedCase.id] ?? []),
-    [selectedCase.id, tasksByCase],
+    () => new Set(selectedCase ? tasksByCase[selectedCase.id] ?? [] : []),
+    [selectedCase, tasksByCase],
   );
-  const currentStep = timelineByCase[selectedCase.id] ?? selectedCase.initialStep;
+  const currentStep = selectedCase
+    ? selectedCase.origin === SALES_CASE_ORIGIN.BROWSER_LOCAL
+      ? selectedCase.initialStep
+      : timelineByCase[selectedCase.id] ?? selectedCase.initialStep
+    : initialCase.initialStep;
+  const statusByCase = useMemo(
+    () => Object.fromEntries(
+      workspaceCases.map((demoCase) => [
+        demoCase.id,
+        demoCase.origin === SALES_CASE_ORIGIN.BROWSER_LOCAL
+          ? demoCase.initialStep
+          : timelineByCase[demoCase.id] ?? demoCase.initialStep,
+      ]),
+    ) as Readonly<Record<string, SalesTimelineStepId>>,
+    [timelineByCase, workspaceCases],
+  );
 
   const handleCaseSelect = useCallback((caseId: string) => {
+    const nextCase = workspaceCases.find((demoCase) => demoCase.id === caseId);
+    const selectionAnnouncement = nextCase?.origin === SALES_CASE_ORIGIN.BROWSER_LOCAL
+      ? copy.page.localCaseSelectionAnnouncement
+      : copy.page.fixtureCaseSelectionAnnouncement;
+
     setSelectedCaseId(caseId);
+    setTransitionError(null);
     setMobilePanel(SALES_MOBILE_PANEL_ID.CASE);
     setIsScriptOpen(false);
-    setAnnouncement(`${copy.page.caseSelectionAnnouncement}: ${caseId}.`);
-  }, [copy.page.caseSelectionAnnouncement]);
+    setAnnouncement(`${selectionAnnouncement}: ${caseId}.`);
+  }, [
+    copy.page.fixtureCaseSelectionAnnouncement,
+    copy.page.localCaseSelectionAnnouncement,
+    workspaceCases,
+  ]);
 
   const handleFilterChange = useCallback((filterId: SalesChannelFilterId) => {
     setChannelFilter(filterId);
@@ -127,13 +211,52 @@ function SalesWorkspaceReady({
   }, []);
 
   const handleTimelineStepSelect = useCallback((stepId: SalesTimelineStepId) => {
+    if (!selectedCase) return;
+
+    if (selectedCase.origin === SALES_CASE_ORIGIN.BROWSER_LOCAL) {
+      const isCurrentStep = selectedCase.initialStep === stepId;
+      if (
+        !isCurrentStep &&
+        !canTransitionDemoLeadStatus(selectedCase.initialStep, stepId)
+      ) {
+        setTransitionError(copy.timeline.transitionUnavailable);
+        setAnnouncement(copy.timeline.transitionUnavailable);
+        return;
+      }
+
+      try {
+        transitionDemoLead({
+          leadId: selectedCase.id,
+          status: stepId,
+          actorToken: DEMO_LEAD_ACTOR_TOKEN.OPERATOR,
+        });
+        setTransitionError(null);
+        setAnnouncement(
+          `${copy.page.localChangeAnnouncement} ${copy.timeline.stepLabels[stepId]}`,
+        );
+      } catch {
+        setTransitionError(copy.timeline.transitionError);
+        setAnnouncement(copy.timeline.transitionError);
+      }
+      return;
+    }
+
+    setTransitionError(null);
     setTimelineByCase((current) => ({ ...current, [selectedCase.id]: stepId }));
     setAnnouncement(
       `${copy.page.localChangeAnnouncement} ${copy.timeline.stepLabels[stepId]}`,
     );
-  }, [copy.page.localChangeAnnouncement, copy.timeline.stepLabels, selectedCase.id]);
+  }, [
+    copy.page.localChangeAnnouncement,
+    copy.timeline.stepLabels,
+    copy.timeline.transitionError,
+    copy.timeline.transitionUnavailable,
+    selectedCase,
+  ]);
 
   const handleTaskToggle = useCallback((taskId: SalesTaskId) => {
+    if (!selectedCase) return;
+
     setTasksByCase((current) => {
       const currentTasks = current[selectedCase.id] ?? [];
       const nextTasks = currentTasks.includes(taskId)
@@ -143,7 +266,7 @@ function SalesWorkspaceReady({
       return { ...current, [selectedCase.id]: nextTasks };
     });
     setAnnouncement(copy.page.localChangeAnnouncement);
-  }, [copy.page.localChangeAnnouncement, selectedCase.id]);
+  }, [copy.page.localChangeAnnouncement, selectedCase]);
 
   const handleScriptToggle = useCallback(() => {
     setIsScriptOpen((current) => !current);
@@ -155,14 +278,41 @@ function SalesWorkspaceReady({
     setChannelFilter(SALES_CHANNEL_FILTER_ID.ALL);
     setQuery("");
     setMobilePanel(SALES_MOBILE_PANEL_ID.CASE);
-    setTimelineByCase(createInitialTimelineState(cases));
+    setTimelineByCase(createInitialTimelineState(fixtureCases));
     setTasksByCase(createInitialTaskState(cases));
     setIsScriptOpen(false);
+    setTransitionError(null);
     setAnnouncement(copy.page.filtersResetAnnouncement);
-  }, [cases, copy.page.filtersResetAnnouncement, initialCase.id]);
+  }, [cases, copy.page.filtersResetAnnouncement, fixtureCases, initialCase.id]);
 
   const panelIds = Object.values(SALES_MOBILE_PANEL_ID);
-  const channelLabel = copy.queue.channelLabels[selectedCase.channel];
+  const channelLabel = selectedCase
+    ? copy.queue.channelLabels[selectedCase.channel]
+    : "";
+
+  if (hasExplicitRequest && !isHydrated) {
+    return (
+      <RequestedLeadState
+        title={copy.page.requestedLeadLoadingTitle}
+        text={copy.page.requestedLeadLoadingText}
+        requestId={requestedLeadId ?? copy.page.requestedLeadInvalidId}
+      />
+    );
+  }
+
+  if (hasExplicitRequest && !requestedCase) {
+    return (
+      <RequestedLeadState
+        title={copy.page.requestedLeadUnavailableTitle}
+        text={copy.page.requestedLeadUnavailableText}
+        requestId={requestedLeadId ?? copy.page.requestedLeadInvalidId}
+        queueHref={localePath(locale, "/backoffice/sales")}
+        queueLabel={copy.page.openQueue}
+      />
+    );
+  }
+
+  if (!selectedCase) return null;
 
   return (
     <div className="min-w-0 overflow-x-clip bg-cream xl:h-[calc(100dvh-6.75rem)] xl:min-h-[42rem] xl:overflow-hidden">
@@ -202,6 +352,7 @@ function SalesWorkspaceReady({
             timelineCopy={copy.timeline}
             customerNamePrefix={copy.customer.customerNamePrefix}
             cases={filteredCases}
+            statusByCase={statusByCase}
             selectedCaseId={selectedCase.id}
             activeFilter={channelFilter}
             query={query}
@@ -209,6 +360,7 @@ function SalesWorkspaceReady({
             onFilterChange={handleFilterChange}
             onQueryChange={handleQueryChange}
             onClearFilters={handleClearFilters}
+            localCustomerName={copy.customer.localCustomerName}
           />
         </div>
 
@@ -254,6 +406,10 @@ function SalesWorkspaceReady({
             <StatusTimeline
               copy={copy.timeline}
               currentStep={currentStep}
+              history={selectedCase.history}
+              locale={locale}
+              origin={selectedCase.origin}
+              errorMessage={transitionError}
               onStepSelect={handleTimelineStepSelect}
             />
           </div>
@@ -284,7 +440,7 @@ function SalesWorkspaceReady({
 }
 
 function createInitialTimelineState(
-  cases: readonly SalesDemoCaseDto[],
+  cases: readonly SalesCaseDto[],
 ): Readonly<Record<string, SalesTimelineStepId>> {
   return Object.fromEntries(
     cases.map((demoCase) => [demoCase.id, demoCase.initialStep]),
@@ -298,11 +454,12 @@ function createInitialTaskState(
 }
 
 function filterDemoCases(
-  cases: readonly SalesDemoCaseDto[],
+  cases: readonly SalesCaseDto[],
   channelFilter: SalesChannelFilterId,
   query: string,
   customerNamePrefix: string,
-): SalesDemoCaseDto[] {
+  localCustomerName: string,
+): SalesCaseDto[] {
   const normalizedQuery = normalizeSearchText(query);
 
   return cases.filter((demoCase) => {
@@ -312,10 +469,49 @@ function filterDemoCases(
     if (!normalizedQuery) return true;
 
     const searchText = normalizeSearchText(
-      `${demoCase.id} ${customerNamePrefix} ${demoCase.customerToken}`,
+      demoCase.origin === SALES_CASE_ORIGIN.BROWSER_LOCAL
+        ? `${demoCase.id} ${localCustomerName}`
+        : `${demoCase.id} ${customerNamePrefix} ${demoCase.customerToken}`,
     );
     return searchText.includes(normalizedQuery);
   });
+}
+
+function toFixtureSalesCase(demoCase: SalesDemoCaseDto): SalesCaseDto {
+  return {
+    ...demoCase,
+    origin: SALES_CASE_ORIGIN.FIXTURE,
+    audience: null,
+    useCase: null,
+    regionCode: null,
+    history: [],
+  };
+}
+
+function toLocalSalesCase(lead: DemoLead, locale: Locale): SalesCaseDto {
+  return {
+    id: lead.id,
+    customerToken: "LOCAL",
+    maskedPhone: "—",
+    channel: lead.channel,
+    scenarioTime: formatScenarioTime(lead.createdAt, locale),
+    initialStep: lead.currentStatus,
+    operatorToken: lead.ownerToken,
+    productLines: lead.productLines,
+    origin: SALES_CASE_ORIGIN.BROWSER_LOCAL,
+    audience: lead.audience,
+    useCase: lead.useCase,
+    regionCode: lead.regionCode ?? null,
+    history: lead.history,
+  };
+}
+
+function formatScenarioTime(value: string, locale: Locale): string {
+  return new Intl.DateTimeFormat(locale === "ru" ? "ru-RU" : "uz-Latn-UZ", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(new Date(value));
 }
 
 function normalizeSearchText(value: string): string {
@@ -327,4 +523,53 @@ function getResponsivePanelClass(
   panelId: SalesMobilePanelId,
 ): string {
   return activePanel === panelId ? "block xl:block" : "hidden xl:block";
+}
+
+interface RequestedLeadStateProps {
+  title: string;
+  text: string;
+  requestId: string;
+  queueHref?: string;
+  queueLabel?: string;
+}
+
+function RequestedLeadState({
+  title,
+  text,
+  requestId,
+  queueHref,
+  queueLabel,
+}: RequestedLeadStateProps) {
+  return (
+    <section className="site-grid min-h-[32rem] p-5 sm:p-8" role="status">
+      <div className="mx-auto max-w-2xl border border-line bg-paper p-6 sm:p-10">
+        <ShieldAlert size={28} className="text-orange" aria-hidden="true" />
+        <h1 className="mt-6 font-display text-4xl uppercase">{title}</h1>
+        <p className="mt-3 text-sm leading-7 text-steel">{text}</p>
+        <p className="mt-4 break-all font-mono text-xs font-semibold text-ink">
+          {requestId}
+        </p>
+        {queueHref && queueLabel ? (
+          <Link
+            href={queueHref}
+            className="mt-6 inline-flex min-h-11 items-center justify-center border border-ink px-5 text-xs font-extrabold uppercase tracking-[0.08em] text-ink hover:bg-ink hover:text-cream"
+          >
+            {queueLabel}
+          </Link>
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
+function subscribeToHydration(): () => void {
+  return () => undefined;
+}
+
+function getHydratedClientSnapshot(): boolean {
+  return true;
+}
+
+function getHydratedServerSnapshot(): boolean {
+  return false;
 }

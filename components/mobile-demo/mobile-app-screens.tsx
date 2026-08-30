@@ -11,6 +11,11 @@ import {
   Trash2,
 } from "lucide-react";
 import { MobileProductVisual } from "@/components/mobile-demo/mobile-product-visual";
+import { useDemoLeads } from "@/lib/demo-leads/use-demo-leads";
+import {
+  DEMO_LEAD_STATUS,
+  type DemoLeadStatus,
+} from "@/lib/demo-leads/types";
 import {
   MOBILE_AUDIENCE,
   MOBILE_PRODUCT_GROUP,
@@ -61,14 +66,15 @@ interface RequestScreenProps {
   copy: MobileDemoCopy;
   products: readonly MobileSafeProductDto[];
   audience: MobileAudience;
+  errorMessage: string | null;
   onAudienceChange: (audience: MobileAudience) => void;
   onBack: () => void;
-  onStatusPreview: () => void;
+  onRequestConfirm: () => void;
 }
 
 interface StatusScreenProps {
   copy: MobileDemoCopy;
-  hasPreviewedRequest: boolean;
+  leadId: string | null;
   onCatalogOpen: () => void;
 }
 
@@ -87,6 +93,14 @@ const cleaningCategoryIds = new Set([
   "cat-cleaning-accessories",
   "cat-cleaning-chemicals",
 ]);
+const demoLeadStatusOrder: readonly DemoLeadStatus[] = [
+  DEMO_LEAD_STATUS.NEW,
+  DEMO_LEAD_STATUS.CONTACT,
+  DEMO_LEAD_STATUS.REQUEST_CONFIRMATION,
+  DEMO_LEAD_STATUS.AVAILABILITY_CHECK,
+  DEMO_LEAD_STATUS.DELIVERY_ALIGNMENT,
+  DEMO_LEAD_STATUS.COMPLETE,
+];
 
 export function HomeScreen({
   copy,
@@ -446,9 +460,10 @@ export function RequestScreen({
   copy,
   products,
   audience,
+  errorMessage,
   onAudienceChange,
   onBack,
-  onStatusPreview,
+  onRequestConfirm,
 }: RequestScreenProps) {
   return (
     <div className="px-4 pb-6 pt-4">
@@ -507,24 +522,46 @@ export function RequestScreen({
       </div>
       <button
         type="button"
-        onClick={onStatusPreview}
+        onClick={onRequestConfirm}
         className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 bg-orange px-4 text-[0.6875rem] font-extrabold uppercase tracking-[0.08em] text-white"
       >
         {copy.request.cta}
         <ArrowRight size={16} aria-hidden="true" />
       </button>
+      {errorMessage ? (
+        <p
+          className="mt-3 border border-red-700/30 bg-red-700/5 p-4 text-xs font-semibold leading-5 text-red-800"
+          role="alert"
+        >
+          {errorMessage}
+        </p>
+      ) : null}
     </div>
   );
 }
 
 export function StatusScreen({
   copy,
-  hasPreviewedRequest,
+  leadId,
   onCatalogOpen,
 }: StatusScreenProps) {
-  const currentValue = hasPreviewedRequest
-    ? copy.status.currentValue
-    : copy.status.idleValue;
+  const demoLeads = useDemoLeads();
+  const lead = leadId
+    ? demoLeads.find((candidate) => candidate.id === leadId) ?? null
+    : null;
+  const currentValue = lead
+    ? copy.status.statusLabels[lead.currentStatus]
+    : leadId
+      ? copy.status.unavailableValue
+      : copy.status.idleValue;
+  const localIdValue = lead
+    ? lead.id
+    : leadId
+      ? copy.status.localIdUnavailable
+      : copy.status.localIdIdle;
+  const activeStatusIndex = lead
+    ? demoLeadStatusOrder.indexOf(lead.currentStatus)
+    : -1;
 
   return (
     <div className="px-4 pb-6 pt-4">
@@ -542,6 +579,12 @@ export function StatusScreen({
         <h2 className="relative mt-2 font-display text-3xl uppercase leading-[0.9]">
           {currentValue}
         </h2>
+        <p className="relative mt-5 font-mono text-[0.625rem] font-bold uppercase tracking-[0.1em] text-cream/60">
+          {copy.status.localIdLabel}
+        </p>
+        <p className="relative mt-1 break-all font-mono text-[0.6875rem] font-bold leading-5 text-orange-bright">
+          {localIdValue}
+        </p>
         <p className="relative mt-4 border-l-2 border-orange-bright pl-3 text-xs font-extrabold uppercase tracking-[0.05em] text-cream">
           {copy.status.notOrder}
         </p>
@@ -549,20 +592,30 @@ export function StatusScreen({
           {copy.status.paymentNotice}
         </p>
       </section>
+      {lead || leadId ? (
+        <div className="mt-3 border border-orange/30 bg-orange/5 p-4 text-xs font-semibold leading-5 text-steel">
+          {lead ? copy.status.registryNotice : copy.status.unavailableNotice}
+        </div>
+      ) : null}
       <ol className="mt-5 border border-line bg-paper p-4">
-        {copy.status.steps.map((step, index) => (
-          <li key={step} className="grid grid-cols-[2.25rem_1fr] gap-3 pb-4 last:pb-0">
+        {demoLeadStatusOrder.map((status, index) => (
+          <li key={status} className="grid grid-cols-[2.25rem_1fr] gap-3 pb-4 last:pb-0">
             <div className="relative flex justify-center">
-              <span className={`relative z-10 grid size-7 place-items-center rounded-full border font-mono text-[0.625rem] font-bold ${getStatusStepStyle(index, hasPreviewedRequest)}`}>
+              <span
+                aria-current={index === activeStatusIndex ? "step" : undefined}
+                className={`relative z-10 grid size-7 place-items-center rounded-full border font-mono text-[0.625rem] font-bold ${getStatusStepStyle(index, activeStatusIndex)}`}
+              >
                 {index + 1}
               </span>
-              {index < copy.status.steps.length - 1 ? (
+              {index < demoLeadStatusOrder.length - 1 ? (
                 <span className="absolute bottom-[-1rem] top-7 w-px bg-line" aria-hidden="true" />
               ) : null}
             </div>
             <div className="min-h-11 pt-1">
-              <p className="text-xs font-bold leading-5">{step}</p>
-              {index === 1 ? (
+              <p className="text-xs font-bold leading-5">
+                {copy.status.statusLabels[status]}
+              </p>
+              {status === DEMO_LEAD_STATUS.AVAILABILITY_CHECK ? (
                 <span className="mt-1 block text-[0.6875rem] text-orange">
                   {copy.common.priceAvailabilityPending}
                 </span>
@@ -701,7 +754,10 @@ function getSegmentStyle(isActive: boolean): string {
     : "bg-transparent text-steel hover:bg-cream hover:text-ink";
 }
 
-function getStatusStepStyle(index: number, isActive: boolean): string {
-  if (isActive && index === 0) return "border-orange bg-orange text-white";
+function getStatusStepStyle(index: number, activeIndex: number): string {
+  if (index === activeIndex) return "border-orange bg-orange text-white";
+  if (activeIndex >= 0 && index < activeIndex) {
+    return "border-orange/50 bg-orange/10 text-orange-dark";
+  }
   return "border-line bg-paper text-steel";
 }

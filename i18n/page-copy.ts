@@ -1,4 +1,10 @@
 import { localeCode, type Locale } from "@/i18n/config";
+import type {
+  DemoLeadAudience,
+  DemoLeadRegionCode,
+  DemoLeadStatus,
+  DemoLeadUseCase,
+} from "@/lib/demo-leads/types";
 
 interface FeatureCopy {
   title: string;
@@ -111,28 +117,46 @@ export interface DemoFlowCopy {
   title: string;
   noticeTitle: string;
   noticeText: string;
-  contactLabel: string;
-  contactPlaceholder: string;
+  audienceLabel: string;
+  audienceOptions: readonly DemoFlowOptionCopy<DemoLeadAudience>[];
+  useCaseLabel: string;
+  useCaseOptions: readonly DemoFlowOptionCopy<DemoLeadUseCase>[];
   regionLabel: string;
   regionPlaceholder: string;
-  commentLabel: string;
-  commentPlaceholder: string;
+  regionOptions: readonly DemoFlowOptionCopy<DemoLeadRegionCode>[];
+  errorTitle: string;
+  resolveError: string;
+  createError: string;
+  tooManyLinesError: string;
   submit: string;
   back: string;
 }
 
-interface SuccessCopy {
+interface DemoFlowOptionCopy<TValue extends string> {
+  value: TValue;
+  label: string;
+}
+
+export interface SuccessCopy {
   metaTitle: string;
   metaDescription: string;
   eyebrow: string;
   title: string;
   text: string;
   notice: string;
+  localBadge: string;
+  requestLabel: string;
+  statusLabel: string;
+  statusLabels: Record<DemoLeadStatus, string>;
+  missingTitle: string;
+  missingText: string;
+  tracking: string;
+  crm: string;
   catalog: string;
   selection: string;
 }
 
-interface TrackCopy {
+export interface TrackCopy {
   metaTitle: string;
   metaDescription: string;
   eyebrow: string;
@@ -141,8 +165,22 @@ interface TrackCopy {
   inputLabel: string;
   inputPlaceholder: string;
   button: string;
+  idleTitle: string;
+  idleDetail: string;
   demoResult: string;
   demoDetail: string;
+  localBadge: string;
+  requestLabel: string;
+  currentStatusLabel: string;
+  historyTitle: string;
+  historyEmpty: string;
+  unknownTitle: string;
+  unknownText: string;
+  actorCustomer: string;
+  actorOperator: string;
+  statusLabels: Record<DemoLeadStatus, string>;
+  audienceLabels: Record<DemoLeadAudience, string>;
+  useCaseLabels: Record<DemoLeadUseCase, string>;
   catalog: string;
 }
 
@@ -249,7 +287,7 @@ const pageCopy = {
       metaDescription: "Предварительный подбор техники ZETA.UZ.",
       eyebrow: "Рабочий подбор",
       title: "Техника для вашего запроса",
-      intro: "Соберите список моделей. Стоимость и наличие будут уточняться отдельно после запуска CRM и склада.",
+      intro: "Соберите список моделей. Выбор хранится только в этом браузере; стоимость и наличие пока не подтверждены.",
       loading: "Проверяем выбранные модели…",
       emptyTitle: "Подбор пока пуст",
       emptyText: "Добавьте модели из каталога — цены для этого не нужны.",
@@ -260,8 +298,8 @@ const pageCopy = {
       remove: "Удалить",
       clear: "Очистить подбор",
       summaryTitle: "Что будет дальше",
-      summaryText: "Это демонстрация будущего запроса менеджеру. Сейчас данные не отправляются и не сохраняются.",
-      continue: "Перейти к демо-запросу",
+      summaryText: "Ничего не отправляется наружу. После подтверждения параметров будет создана локальная демо-заявка только для этого браузера.",
+      continue: "Создать локальную демо-заявку",
       resolveError: "Не удалось обновить подбор. Попробуйте ещё раз.",
     },
     checkout: {
@@ -269,38 +307,113 @@ const pageCopy = {
       metaDescription: "Демонстрация будущей заявки ZETA.UZ без отправки данных.",
       eyebrow: "Staging · ничего не отправляется",
       title: "Запрос на подбор",
-      noticeTitle: "Это демонстрационный экран",
-      noticeText: "Введённые данные остаются только в текущей вкладке, не отправляются менеджеру и не сохраняются.",
-      contactLabel: "Как к вам обращаться",
-      contactPlaceholder: "Например, Бекзод",
-      regionLabel: "Город или область",
-      regionPlaceholder: "Например, Самарканд",
-      commentLabel: "Задача",
-      commentPlaceholder: "Дом, офис, гостиница, клининг…",
-      submit: "Показать финальный экран",
+      noticeTitle: "Локальная демонстрация",
+      noticeText: "Заявка сохранится только в этом браузере для показа сайта и CRM. Контакты, цены, остатки и оплата не собираются.",
+      audienceLabel: "Для кого подбор",
+      audienceOptions: [
+        { value: "private", label: "Для дома" },
+        { value: "business", label: "Для бизнеса" },
+      ],
+      useCaseLabel: "Задача",
+      useCaseOptions: [
+        { value: "home", label: "Дом" },
+        { value: "office", label: "Офис" },
+        { value: "hotel", label: "Гостиница" },
+        { value: "retail", label: "Магазин" },
+        { value: "cleaning", label: "Клининг" },
+        { value: "sport", label: "Спорт" },
+        { value: "other", label: "Другая задача" },
+      ],
+      regionLabel: "Регион — необязательно",
+      regionPlaceholder: "Не указывать регион",
+      regionOptions: [
+        { value: "UZ-AN", label: "Андижанская область" },
+        { value: "UZ-BU", label: "Бухарская область" },
+        { value: "UZ-FA", label: "Ферганская область" },
+        { value: "UZ-JI", label: "Джизакская область" },
+        { value: "UZ-NG", label: "Наманганская область" },
+        { value: "UZ-NW", label: "Навоийская область" },
+        { value: "UZ-QA", label: "Кашкадарьинская область" },
+        { value: "UZ-QR", label: "Республика Каракалпакстан" },
+        { value: "UZ-SA", label: "Самаркандская область" },
+        { value: "UZ-SI", label: "Сырдарьинская область" },
+        { value: "UZ-SU", label: "Сурхандарьинская область" },
+        { value: "UZ-TK", label: "Город Ташкент" },
+        { value: "UZ-TO", label: "Ташкентская область" },
+        { value: "UZ-XO", label: "Хорезмская область" },
+      ],
+      errorTitle: "Заявка не создана",
+      resolveError: "Не удалось проверить выбранные модели. Подбор сохранён — попробуйте ещё раз.",
+      createError: "Не удалось сохранить локальную демо-заявку. Подбор не очищен.",
+      tooManyLinesError: "Для одной демо-заявки можно выбрать не более 12 разных моделей.",
+      submit: "Создать локальную демо-заявку",
       back: "Вернуться в подбор",
     },
     success: {
-      metaTitle: "Демо завершено",
-      metaDescription: "Финальный демонстрационный экран ZETA.UZ.",
-      eyebrow: "Демонстрация завершена",
-      title: "Запрос не отправлен",
-      text: "Вы прошли будущий путь клиента. После подключения CRM здесь появится подтверждение реальной заявки.",
-      notice: "Номер заказа не создан, оплата не проводилась, данные не сохранялись.",
+      metaTitle: "Локальная демо-заявка",
+      metaDescription: "Подтверждение локальной демо-заявки ZETA.UZ.",
+      eyebrow: "Локальный сценарий создан",
+      title: "Демо-заявка готова",
+      text: "Заявка появилась в демонстрационном центре продаж этого браузера и получила локальную историю.",
+      notice: "Это не реальный заказ: заявка не отправлена наружу, менеджер не уведомлён, цена и наличие не подтверждены, оплата не проводилась.",
+      localBadge: "Только этот браузер",
+      requestLabel: "Номер демо-заявки",
+      statusLabel: "Статус",
+      statusLabels: {
+        new: "Новая",
+        contact: "Связаться",
+        "request-confirmation": "Подтвердить запрос",
+        "availability-check": "Проверить наличие",
+        "delivery-alignment": "Согласовать доставку",
+        complete: "Завершена",
+      },
+      missingTitle: "Демо-заявка не найдена",
+      missingText: "Она могла быть создана в другом браузере или локальные данные были очищены.",
+      tracking: "Открыть отслеживание",
+      crm: "Показать в демо-CRM",
       catalog: "Вернуться в каталог",
       selection: "Открыть подбор",
     },
     track: {
-      metaTitle: "Демо отслеживания",
-      metaDescription: "Демонстрация будущего отслеживания заявки ZETA.UZ.",
-      eyebrow: "Будущий личный кабинет",
-      title: "Отслеживание пока не подключено",
-      text: "После запуска CRM и ERP клиент сможет видеть подтверждение, комплектацию и движение реальной заявки.",
-      inputLabel: "Номер заявки",
-      inputPlaceholder: "Например, ZT-0000",
-      button: "Недоступно в демо",
-      demoResult: "Демо-режим",
-      demoDetail: "Заявки ещё не создаются и статусы не обновляются.",
+      metaTitle: "Отслеживание локальной заявки",
+      metaDescription: "Локальная история демо-заявки ZETA.UZ.",
+      eyebrow: "Локальная история",
+      title: "Отслеживание демо-заявки",
+      text: "Введите локальный номер. Здесь отображаются только события, действительно сохранённые в этом браузере.",
+      inputLabel: "Номер демо-заявки",
+      inputPlaceholder: "DEMO-LOCAL-LEAD-…",
+      button: "Найти заявку",
+      idleTitle: "Введите локальный номер",
+      idleDetail: "Номер начинается с DEMO-LOCAL-LEAD и доступен только в браузере, где была создана заявка.",
+      demoResult: "Заявка найдена",
+      demoDetail: "Это локальная демонстрация без внешней отправки, реального заказа и оплаты.",
+      localBadge: "Только этот браузер",
+      requestLabel: "Демо-заявка",
+      currentStatusLabel: "Текущий статус",
+      historyTitle: "История изменений",
+      historyEmpty: "История ещё не создана.",
+      unknownTitle: "Локальная заявка не найдена",
+      unknownText: "Проверьте номер. Данные из другого браузера или устройства здесь недоступны.",
+      actorCustomer: "Клиентский демо-сценарий",
+      actorOperator: "Демо-оператор D-01",
+      statusLabels: {
+        new: "Новая",
+        contact: "Связаться",
+        "request-confirmation": "Подтвердить запрос",
+        "availability-check": "Проверить наличие",
+        "delivery-alignment": "Согласовать доставку",
+        complete: "Завершена",
+      },
+      audienceLabels: { private: "Для дома", business: "Для бизнеса" },
+      useCaseLabels: {
+        home: "Дом",
+        office: "Офис",
+        hotel: "Гостиница",
+        retail: "Магазин",
+        cleaning: "Клининг",
+        sport: "Спорт",
+        other: "Другая задача",
+      },
       catalog: "Вернуться в каталог",
     },
     notFound: { title: "Страница не найдена", text: "Возможно, модель ещё не вошла в рабочую витрину.", home: "На главную" },
@@ -390,7 +503,7 @@ const pageCopy = {
       metaDescription: "ZETA.UZ texnikasining dastlabki tanlovi.",
       eyebrow: "Ishchi tanlov",
       title: "So‘rovingiz uchun texnika",
-      intro: "Modellar ro‘yxatini tuzing. Narx va mavjudlik CRM hamda ombor ishga tushgach alohida aniqlanadi.",
+      intro: "Modellar ro‘yxatini tuzing. Tanlov faqat shu brauzerda saqlanadi; narx va mavjudlik hali tasdiqlanmagan.",
       loading: "Tanlangan modellar tekshirilmoqda…",
       emptyTitle: "Tanlov hozircha bo‘sh",
       emptyText: "Katalogdan modellar qo‘shing — buning uchun narx kerak emas.",
@@ -401,8 +514,8 @@ const pageCopy = {
       remove: "Olib tashlash",
       clear: "Tanlovni tozalash",
       summaryTitle: "Keyin nima bo‘ladi",
-      summaryText: "Bu kelajakdagi menejer so‘rovining namoyishi. Hozir ma’lumotlar yuborilmaydi va saqlanmaydi.",
-      continue: "Demo-so‘rovga o‘tish",
+      summaryText: "Hech narsa tashqariga yuborilmaydi. Parametrlar tasdiqlangach faqat shu brauzer uchun mahalliy demo-ariza yaratiladi.",
+      continue: "Mahalliy demo-ariza yaratish",
       resolveError: "Tanlovni yangilab bo‘lmadi. Yana urinib ko‘ring.",
     },
     checkout: {
@@ -410,38 +523,113 @@ const pageCopy = {
       metaDescription: "Ma’lumot yuborilmaydigan ZETA.UZ kelajakdagi ariza namoyishi.",
       eyebrow: "Staging · hech narsa yuborilmaydi",
       title: "Texnika tanlash so‘rovi",
-      noticeTitle: "Bu namoyish ekrani",
-      noticeText: "Kiritilgan ma’lumotlar faqat joriy oynada qoladi, menejerga yuborilmaydi va saqlanmaydi.",
-      contactLabel: "Sizga qanday murojaat qilaylik",
-      contactPlaceholder: "Masalan, Bekzod",
-      regionLabel: "Shahar yoki viloyat",
-      regionPlaceholder: "Masalan, Samarqand",
-      commentLabel: "Vazifa",
-      commentPlaceholder: "Uy, ofis, mehmonxona, klining…",
-      submit: "Yakuniy ekranni ko‘rsatish",
+      noticeTitle: "Mahalliy namoyish",
+      noticeText: "Ariza sayt va CRM namoyishi uchun faqat shu brauzerda saqlanadi. Kontakt, narx, qoldiq va to‘lov ma’lumotlari yig‘ilmaydi.",
+      audienceLabel: "Tanlov kim uchun",
+      audienceOptions: [
+        { value: "private", label: "Uy uchun" },
+        { value: "business", label: "Biznes uchun" },
+      ],
+      useCaseLabel: "Vazifa",
+      useCaseOptions: [
+        { value: "home", label: "Uy" },
+        { value: "office", label: "Ofis" },
+        { value: "hotel", label: "Mehmonxona" },
+        { value: "retail", label: "Do‘kon" },
+        { value: "cleaning", label: "Klining" },
+        { value: "sport", label: "Sport" },
+        { value: "other", label: "Boshqa vazifa" },
+      ],
+      regionLabel: "Hudud — ixtiyoriy",
+      regionPlaceholder: "Hududni ko‘rsatmaslik",
+      regionOptions: [
+        { value: "UZ-AN", label: "Andijon viloyati" },
+        { value: "UZ-BU", label: "Buxoro viloyati" },
+        { value: "UZ-FA", label: "Farg‘ona viloyati" },
+        { value: "UZ-JI", label: "Jizzax viloyati" },
+        { value: "UZ-NG", label: "Namangan viloyati" },
+        { value: "UZ-NW", label: "Navoiy viloyati" },
+        { value: "UZ-QA", label: "Qashqadaryo viloyati" },
+        { value: "UZ-QR", label: "Qoraqalpog‘iston Respublikasi" },
+        { value: "UZ-SA", label: "Samarqand viloyati" },
+        { value: "UZ-SI", label: "Sirdaryo viloyati" },
+        { value: "UZ-SU", label: "Surxondaryo viloyati" },
+        { value: "UZ-TK", label: "Toshkent shahri" },
+        { value: "UZ-TO", label: "Toshkent viloyati" },
+        { value: "UZ-XO", label: "Xorazm viloyati" },
+      ],
+      errorTitle: "Ariza yaratilmadi",
+      resolveError: "Tanlangan modellarni tekshirib bo‘lmadi. Tanlov saqlandi — yana urinib ko‘ring.",
+      createError: "Mahalliy demo-arizani saqlab bo‘lmadi. Tanlov tozalanmadi.",
+      tooManyLinesError: "Bitta demo-arizaga ko‘pi bilan 12 xil model tanlash mumkin.",
+      submit: "Mahalliy demo-ariza yaratish",
       back: "Tanlovga qaytish",
     },
     success: {
-      metaTitle: "Demo yakunlandi",
-      metaDescription: "ZETA.UZ yakuniy namoyish ekrani.",
-      eyebrow: "Namoyish yakunlandi",
-      title: "So‘rov yuborilmadi",
-      text: "Siz kelajakdagi mijoz yo‘lidan o‘tdingiz. CRM ulangach bu yerda haqiqiy ariza tasdig‘i paydo bo‘ladi.",
-      notice: "Buyurtma raqami yaratilmagan, to‘lov qilinmagan, ma’lumotlar saqlanmagan.",
+      metaTitle: "Mahalliy demo-ariza",
+      metaDescription: "ZETA.UZ mahalliy demo-arizasi tasdig‘i.",
+      eyebrow: "Mahalliy ssenariy yaratildi",
+      title: "Demo-ariza tayyor",
+      text: "Ariza shu brauzerdagi namoyish savdo markazida paydo bo‘ldi va mahalliy tarix oldi.",
+      notice: "Bu haqiqiy buyurtma emas: ariza tashqariga yuborilmadi, menejerga xabar berilmadi, narx va mavjudlik tasdiqlanmadi, to‘lov qilinmadi.",
+      localBadge: "Faqat shu brauzerda",
+      requestLabel: "Demo-ariza raqami",
+      statusLabel: "Holat",
+      statusLabels: {
+        new: "Yangi",
+        contact: "Bog‘lanish",
+        "request-confirmation": "So‘rovni tasdiqlash",
+        "availability-check": "Mavjudlikni tekshirish",
+        "delivery-alignment": "Yetkazishni kelishish",
+        complete: "Yakunlangan",
+      },
+      missingTitle: "Demo-ariza topilmadi",
+      missingText: "U boshqa brauzerda yaratilgan yoki mahalliy ma’lumotlar tozalangan bo‘lishi mumkin.",
+      tracking: "Kuzatuvni ochish",
+      crm: "Demo-CRMda ko‘rsatish",
       catalog: "Katalogga qaytish",
       selection: "Tanlovni ochish",
     },
     track: {
-      metaTitle: "Kuzatuv demosi",
-      metaDescription: "ZETA.UZ kelajakdagi ariza kuzatuvi namoyishi.",
-      eyebrow: "Kelajakdagi shaxsiy kabinet",
-      title: "Kuzatuv hali ulanmagan",
-      text: "CRM va ERP ishga tushgach mijoz haqiqiy arizaning tasdig‘i, jamlanishi va harakatini ko‘ra oladi.",
-      inputLabel: "Ariza raqami",
-      inputPlaceholder: "Masalan, ZT-0000",
-      button: "Demoda ishlamaydi",
-      demoResult: "Demo rejimi",
-      demoDetail: "Arizalar hali yaratilmaydi va statuslar yangilanmaydi.",
+      metaTitle: "Mahalliy arizani kuzatish",
+      metaDescription: "ZETA.UZ demo-arizasining mahalliy tarixi.",
+      eyebrow: "Mahalliy tarix",
+      title: "Demo-arizani kuzatish",
+      text: "Mahalliy raqamni kiriting. Bu yerda faqat shu brauzerda haqiqatda saqlangan hodisalar ko‘rsatiladi.",
+      inputLabel: "Demo-ariza raqami",
+      inputPlaceholder: "DEMO-LOCAL-LEAD-…",
+      button: "Arizani topish",
+      idleTitle: "Mahalliy raqamni kiriting",
+      idleDetail: "Raqam DEMO-LOCAL-LEAD bilan boshlanadi va faqat ariza yaratilgan brauzerda mavjud.",
+      demoResult: "Ariza topildi",
+      demoDetail: "Bu tashqi yuborishsiz, haqiqiy buyurtmasiz va to‘lovsiz mahalliy namoyish.",
+      localBadge: "Faqat shu brauzerda",
+      requestLabel: "Demo-ariza",
+      currentStatusLabel: "Joriy holat",
+      historyTitle: "O‘zgarishlar tarixi",
+      historyEmpty: "Tarix hali yaratilmagan.",
+      unknownTitle: "Mahalliy ariza topilmadi",
+      unknownText: "Raqamni tekshiring. Boshqa brauzer yoki qurilmadagi ma’lumotlar bu yerda mavjud emas.",
+      actorCustomer: "Mijoz demo-ssenariysi",
+      actorOperator: "Demo-operator D-01",
+      statusLabels: {
+        new: "Yangi",
+        contact: "Bog‘lanish",
+        "request-confirmation": "So‘rovni tasdiqlash",
+        "availability-check": "Mavjudlikni tekshirish",
+        "delivery-alignment": "Yetkazishni kelishish",
+        complete: "Yakunlangan",
+      },
+      audienceLabels: { private: "Uy uchun", business: "Biznes uchun" },
+      useCaseLabels: {
+        home: "Uy",
+        office: "Ofis",
+        hotel: "Mehmonxona",
+        retail: "Do‘kon",
+        cleaning: "Klining",
+        sport: "Sport",
+        other: "Boshqa vazifa",
+      },
       catalog: "Katalogga qaytish",
     },
     notFound: { title: "Sahifa topilmadi", text: "Ehtimol, model hali ishchi vitrinaga kiritilmagan.", home: "Bosh sahifaga" },

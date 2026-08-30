@@ -1,3 +1,9 @@
+import type {
+  DemoLeadAudience,
+  DemoLeadRegionCode,
+  DemoLeadUseCase,
+} from "@/lib/demo-leads/types";
+
 export const SALES_CHANNEL_ID = {
   SITE: "site-demo",
   IOS: "ios-mock",
@@ -47,6 +53,14 @@ export const SALES_TASK_ID = {
 export type SalesTaskId =
   (typeof SALES_TASK_ID)[keyof typeof SALES_TASK_ID];
 
+export const SALES_CASE_ORIGIN = {
+  FIXTURE: "fixture",
+  BROWSER_LOCAL: "browser-local",
+} as const;
+
+export type SalesCaseOrigin =
+  (typeof SALES_CASE_ORIGIN)[keyof typeof SALES_CASE_ORIGIN];
+
 export const SALES_SAFE_PRODUCT_FIELDS = [
   "id",
   "brand",
@@ -72,6 +86,21 @@ export interface SalesDemoCaseDto {
   productLines: readonly SalesDemoLineReference[];
 }
 
+export interface SalesCaseHistoryEventDto {
+  id: string;
+  status: SalesTimelineStepId;
+  createdAt: string;
+  actorToken: string;
+}
+
+export interface SalesCaseDto extends SalesDemoCaseDto {
+  origin: SalesCaseOrigin;
+  audience: DemoLeadAudience | null;
+  useCase: DemoLeadUseCase | null;
+  regionCode: DemoLeadRegionCode | null;
+  history: readonly SalesCaseHistoryEventDto[];
+}
+
 export interface SalesSafeProductDto {
   id: string;
   brand: string;
@@ -94,8 +123,15 @@ export interface SalesPageCopy {
   demoNotice: string;
   resetDemo: string;
   localChangeAnnouncement: string;
-  caseSelectionAnnouncement: string;
+  fixtureCaseSelectionAnnouncement: string;
+  localCaseSelectionAnnouncement: string;
   filtersResetAnnouncement: string;
+  requestedLeadLoadingTitle: string;
+  requestedLeadLoadingText: string;
+  requestedLeadUnavailableTitle: string;
+  requestedLeadUnavailableText: string;
+  requestedLeadInvalidId: string;
+  openQueue: string;
 }
 
 export interface SalesQueueCopy {
@@ -110,7 +146,8 @@ export interface SalesQueueCopy {
   emptyTitle: string;
   emptyText: string;
   clearFilters: string;
-  fixtureCountLabel: string;
+  demoRecordsLabel: string;
+  localCaseLabel: string;
   filterLabels: Record<SalesChannelFilterId, string>;
   channelLabels: Record<SalesChannelId, string>;
 }
@@ -132,6 +169,14 @@ export interface SalesCustomerCopy {
   addressHidden: string;
   caseLabel: string;
   channelLabel: string;
+  audienceLabel: string;
+  useCaseLabel: string;
+  localCustomerName: string;
+  contactNotCollected: string;
+  localCaseLabel: string;
+  audienceLabels: Record<DemoLeadAudience, string>;
+  useCaseLabels: Record<DemoLeadUseCase, string>;
+  regionLabels: Record<DemoLeadRegionCode, string>;
 }
 
 export interface SalesProductCopy {
@@ -154,6 +199,11 @@ export interface SalesTimelineCopy {
   historyTitle: string;
   openedEvent: string;
   previewedEvent: string;
+  localHistoryNotice: string;
+  customerActor: string;
+  operatorActor: string;
+  transitionUnavailable: string;
+  transitionError: string;
   stepLabels: Record<SalesTimelineStepId, string>;
 }
 

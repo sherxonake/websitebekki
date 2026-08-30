@@ -1,12 +1,13 @@
 import { MapPin, ShieldCheck, UserRound } from "lucide-react";
-import type {
-  SalesCustomerCopy,
-  SalesDemoCaseDto,
+import {
+  SALES_CASE_ORIGIN,
+  type SalesCaseDto,
+  type SalesCustomerCopy,
 } from "@/lib/backoffice/sales-types";
 
 interface CustomerSummaryProps {
   copy: SalesCustomerCopy;
-  demoCase: SalesDemoCaseDto;
+  demoCase: SalesCaseDto;
   channelLabel: string;
 }
 
@@ -15,7 +16,22 @@ export function CustomerSummary({
   demoCase,
   channelLabel,
 }: CustomerSummaryProps) {
-  const customerName = `${copy.customerNamePrefix} ${demoCase.customerToken}.`;
+  const isLocal = demoCase.origin === SALES_CASE_ORIGIN.BROWSER_LOCAL;
+  const customerName = isLocal
+    ? copy.localCustomerName
+    : `${copy.customerNamePrefix} ${demoCase.customerToken}.`;
+  const contactValue = isLocal ? copy.contactNotCollected : demoCase.maskedPhone;
+  const regionValue = isLocal
+    ? demoCase.regionCode
+      ? copy.regionLabels[demoCase.regionCode]
+      : copy.contactNotCollected
+    : copy.regionValue;
+  const audienceValue = isLocal && demoCase.audience
+    ? copy.audienceLabels[demoCase.audience]
+    : null;
+  const useCaseValue = isLocal && demoCase.useCase
+    ? copy.useCaseLabels[demoCase.useCase]
+    : null;
 
   return (
     <section className="border border-line bg-cream" aria-labelledby="sales-customer-title">
@@ -30,7 +46,7 @@ export function CustomerSummary({
         </div>
         <span className="inline-flex min-h-8 w-fit items-center gap-2 border border-orange/35 bg-orange/5 px-3 font-mono text-[0.55rem] font-bold uppercase tracking-[0.1em] text-orange-dark">
           <ShieldCheck size={14} aria-hidden="true" />
-          {copy.fictionalProfile}
+          {isLocal ? copy.localCaseLabel : copy.fictionalProfile}
         </span>
       </div>
 
@@ -46,15 +62,21 @@ export function CustomerSummary({
             <span className="mt-2 block font-mono text-[0.52rem] font-bold uppercase tracking-[0.1em] text-steel">
               {copy.maskedPhoneLabel}
             </span>
-            <span className="mt-1 block break-words text-sm font-semibold">{demoCase.maskedPhone}</span>
+            <span className="mt-1 block break-words text-sm font-semibold">{contactValue}</span>
           </div>
         </div>
 
         <dl className="grid min-w-0 grid-cols-2">
-          <SummaryFact icon={MapPin} label={copy.regionLabel} value={copy.regionValue} />
-          <SummaryFact label={copy.addressLabel} value={copy.addressHidden} />
+          <SummaryFact icon={MapPin} label={copy.regionLabel} value={regionValue} />
+          <SummaryFact label={copy.addressLabel} value={isLocal ? copy.contactNotCollected : copy.addressHidden} />
           <SummaryFact label={copy.caseLabel} value={demoCase.id} mono />
           <SummaryFact label={copy.channelLabel} value={channelLabel} />
+          {audienceValue ? (
+            <SummaryFact label={copy.audienceLabel} value={audienceValue} />
+          ) : null}
+          {useCaseValue ? (
+            <SummaryFact label={copy.useCaseLabel} value={useCaseValue} />
+          ) : null}
         </dl>
       </div>
     </section>

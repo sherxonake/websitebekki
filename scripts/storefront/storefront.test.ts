@@ -8,6 +8,7 @@ import { NextRequest } from "next/server";
 
 import ruDictionary from "../../i18n/dictionaries/ru";
 import uzDictionary from "../../i18n/dictionaries/uz";
+import { getPageCopy } from "../../i18n/page-copy";
 import { PUBLISH_STATUS } from "../../lib/catalog-domain/types";
 import { siteConfig } from "../../lib/site";
 import { createStorefrontRepository } from "../../lib/storefront/repository-core";
@@ -594,3 +595,103 @@ test("selection storage sanitizer caps distinct rows but still merges accepted i
     `cand-${String(SELECTION_STORAGE_RULES.MAXIMUM_DISTINCT_ITEMS - 1).padStart(3, "0")}`,
   );
 });
+
+test("checkout creates a local demo lead only after exact server resolution", async () => {
+  const checkoutSource = await readFile(
+    path.resolve(process.cwd(), "components/checkout-form.tsx"),
+    "utf8",
+  );
+  const resolverIndex = checkoutSource.indexOf('fetch("/api/catalog/resolve"');
+  const createIndex = checkoutSource.indexOf("createDemoLead({");
+  const clearIndex = checkoutSource.indexOf("clearCart();");
+  const navigateIndex = checkoutSource.indexOf("router.push(");
+
+  assert.ok(resolverIndex >= 0);
+  assert.ok(createIndex > resolverIndex);
+  assert.ok(clearIndex > createIndex);
+  assert.ok(navigateIndex > clearIndex);
+  assert.match(checkoutSource, /isExactResolution\(value, items\)/);
+  assert.match(checkoutSource, /DEMO_LEAD_CHANNEL\.SITE/);
+  assert.match(checkoutSource, /DEMO_LEAD_OWNER_TOKEN\.OPERATOR/);
+  assert.match(checkoutSource, /focus-within:outline/);
+  assert.match(checkoutSource, /\?request=\$\{encodeURIComponent\(result\.lead\.id\)\}/);
+  assert.doesNotMatch(checkoutSource, /demo-name|demo-comment|<textarea|type="text"/);
+  assert.doesNotMatch(checkoutSource, /price|stock|payment|phone|address/i);
+});
+
+test("success and tracking read the shared local registry and preserve request IDs", async () => {
+  const [successSource, trackerSource, successPageSource, trackPageSource] =
+    await Promise.all(
+      [
+        "components/demo-leads/local-demo-lead-success.tsx",
+        "components/demo-leads/local-demo-lead-tracker.tsx",
+        "app/[locale]/(storefront)/order/success/page.tsx",
+        "app/[locale]/(storefront)/track/page.tsx",
+      ].map((relativePath) =>
+        readFile(path.resolve(process.cwd(), relativePath), "utf8"),
+      ),
+    );
+
+  assert.match(successSource, /useDemoLeads\(\)/);
+  assert.match(successSource, /\/track/);
+  assert.match(successSource, /\/backoffice\/sales/);
+  assert.match(successSource, /encodeURIComponent\(lead\.id\)/);
+  assert.match(successSource, /copy\.statusLabels\[lead\.currentStatus\]/);
+  assert.match(successSource, /inline-flex min-h-11 items-center justify-center/);
+  assert.match(trackerSource, /useDemoLeads\(\)/);
+  assert.match(trackerSource, /lead\.history\.map/);
+  assert.match(trackerSource, /copy\.statusLabels\[event\.status\]/);
+  assert.match(trackerSource, /copy\.unknownTitle/);
+  assert.match(trackerSource, /copy\.idleTitle/);
+  assert.match(trackerSource, /resultAnnouncement/);
+  assert.match(trackerSource, /aria-live="polite"/);
+  assert.match(successPageSource, /searchParams: Promise/);
+  assert.match(trackPageSource, /searchParams: Promise/);
+  assert.match(`${successPageSource}\n${trackPageSource}`, /slice\(0, 160\)/);
+});
+
+test("RU and Uzbek Latin local lead flows have exact shape parity and truthful copy", () => {
+  const russian = getPageCopy("ru");
+  const uzbek = getPageCopy("uz");
+  const russianFlow = {
+    checkout: russian.checkout,
+    success: russian.success,
+    track: russian.track,
+  };
+  const uzbekFlow = {
+    checkout: uzbek.checkout,
+    success: uzbek.success,
+    track: uzbek.track,
+  };
+
+  assert.deepEqual(collectShapeKeys(uzbekFlow), collectShapeKeys(russianFlow));
+  assert.doesNotMatch(JSON.stringify(uzbekFlow), /[\u0400-\u04FF]/);
+  assert.match(JSON.stringify(russianFlow), /только в этом браузере|Только этот браузер/i);
+  assert.match(JSON.stringify(russian.success), /не реальный заказ/i);
+  assert.match(JSON.stringify(russian.success), /оплата не проводилась/i);
+  assert.match(JSON.stringify(russian.selection), /только в этом браузере/i);
+  assert.match(JSON.stringify(russian.selection), /ничего не отправляется наружу/i);
+  assert.match(JSON.stringify(russian.selection), /локальная демо-заявка/i);
+  assert.match(JSON.stringify(uzbek.success), /haqiqiy buyurtma emas/i);
+  assert.match(JSON.stringify(uzbek.success), /to‘lov qilinmadi/i);
+  assert.match(JSON.stringify(uzbek.selection), /faqat shu brauzerda/i);
+  assert.match(JSON.stringify(uzbek.selection), /hech narsa tashqariga yuborilmaydi/i);
+  assert.match(JSON.stringify(uzbek.selection), /mahalliy demo-ariza/i);
+});
+
+function collectShapeKeys(value: unknown, prefix = ""): string[] {
+  if (Array.isArray(value)) {
+    return value.flatMap((entry, index) =>
+      collectShapeKeys(entry, `${prefix}[${index}]`),
+    );
+  }
+  if (!value || typeof value !== "object") {
+    return prefix ? [prefix] : [];
+  }
+
+  return Object.entries(value)
+    .flatMap(([key, entry]) =>
+      collectShapeKeys(entry, prefix ? `${prefix}.${key}` : key),
+    )
+    .sort();
+}

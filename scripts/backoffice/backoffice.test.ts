@@ -38,6 +38,16 @@ test("RU and Uzbek Latin backoffice copy have exact key parity", () => {
   assert.ok(allStringsArePopulated(backofficeCopy[localeCode.uz]));
 });
 
+test("global demo banner distinguishes ephemeral operations from browser-local leads", () => {
+  const russianBanner = backofficeCopy[localeCode.ru].shell.demoBannerText;
+  const uzbekBanner = backofficeCopy[localeCode.uz].shell.demoBannerText;
+
+  assert.match(russianBanner, /операционные записи.*не сохраняются/i);
+  assert.match(russianBanner, /заявки.*статусы.*только в этом браузере/i);
+  assert.match(uzbekBanner, /operatsion yozuvlar.*saqlanmaydi/i);
+  assert.match(uzbekBanner, /murojaatlar.*holati.*faqat shu brauzerda/i);
+});
+
 test("demo records are frozen, fictional and contain no commercial or PII fields", () => {
   assert.ok(Object.isFrozen(backofficeAreas));
   assert.ok(backofficeAreas.every((area) => Object.isFrozen(area)));

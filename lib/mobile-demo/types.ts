@@ -1,4 +1,7 @@
+import type { DemoLeadStatus } from "@/lib/demo-leads/types";
+
 export const MOBILE_DEMO_PATH = "/mobile-app" as const;
+export const MOBILE_DEMO_LEAD_QUERY_PARAM = "demoLead" as const;
 
 export const MOBILE_PLATFORM = {
   IOS: "ios",
@@ -178,6 +181,7 @@ export interface MobileDemoRequestCopy {
   commercialValue: string;
   cta: string;
   submitNotice: string;
+  saveError: string;
 }
 
 export interface MobileDemoStatusCopy {
@@ -185,11 +189,16 @@ export interface MobileDemoStatusCopy {
   title: string;
   intro: string;
   idleValue: string;
+  unavailableValue: string;
+  localIdLabel: string;
+  localIdIdle: string;
+  localIdUnavailable: string;
   notOrder: string;
   paymentNotice: string;
+  registryNotice: string;
+  unavailableNotice: string;
   currentLabel: string;
-  currentValue: string;
-  steps: readonly string[];
+  statusLabels: Record<DemoLeadStatus, string>;
   restart: string;
 }
 
@@ -198,7 +207,8 @@ export interface MobileDemoAnnouncementCopy {
   added: string;
   removed: string;
   reset: string;
-  requestPreviewed: string;
+  requestSaved: string;
+  requestSaveFailed: string;
 }
 
 export interface MobileDemoCopy {
