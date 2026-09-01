@@ -6,6 +6,7 @@ import {
   ogLocale,
   type Locale,
 } from "@/i18n/config";
+import { getDictionary } from "@/i18n/get-dictionary";
 import { siteConfig } from "@/lib/site";
 
 interface PrivatePageMetadataOptions {
@@ -15,13 +16,19 @@ interface PrivatePageMetadataOptions {
   description: string;
 }
 
-export function getPrivatePageMetadata({
+export function getSocialImageMetadata(alt: string) {
+  return { ...siteConfig.socialImage, alt };
+}
+
+export async function getPrivatePageMetadata({
   locale,
   path,
   title,
   description,
-}: PrivatePageMetadataOptions): Metadata {
+}: PrivatePageMetadataOptions): Promise<Metadata> {
+  const dictionary = await getDictionary(locale);
   const canonical = localePath(locale, path);
+  const socialImage = getSocialImageMetadata(dictionary.common.socialImageAlt);
 
   return {
     title,
@@ -42,13 +49,13 @@ export function getPrivatePageMetadata({
       url: canonical,
       title: `${title} · ZETA.UZ`,
       description,
-      images: [siteConfig.socialImage],
+      images: [socialImage],
     },
     twitter: {
       card: "summary_large_image",
       title: `${title} · ZETA.UZ`,
       description,
-      images: [siteConfig.socialImage.url],
+      images: [socialImage],
     },
   };
 }

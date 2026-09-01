@@ -13,6 +13,7 @@ import {
   type Locale,
 } from "@/i18n/config";
 import { getPageCopy } from "@/i18n/page-copy";
+import { getSiteUrl } from "@/lib/site";
 import "./globals.css";
 
 const manrope = Manrope({
@@ -37,6 +38,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const copy = getPageCopy(locale).notFound;
 
   return {
+    metadataBase: getSiteUrl(),
     title: `${copy.title} · ZETA.UZ`,
     description: copy.text,
   };

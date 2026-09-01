@@ -32,14 +32,17 @@ export function SiteFooter({ locale, dictionary, common }: SiteFooterProps) {
             <Link className="w-fit hover:text-orange-bright" href={localePath(locale, "/catalog")}>
               {dictionary.navigation.catalog}
             </Link>
+            <Link className="w-fit hover:text-orange-bright" href={localePath(locale, "/catalog?department=dept-appliances")}>
+              {dictionary.navigation.appliances}
+            </Link>
+            <Link className="w-fit hover:text-orange-bright" href={localePath(locale, "/catalog?department=dept-cleaning-care")}>
+              {dictionary.navigation.cleaning}
+            </Link>
             <Link className="w-fit hover:text-orange-bright" href={localePath(locale, "/#business")}>
               {dictionary.navigation.business}
             </Link>
-            <Link className="w-fit hover:text-orange-bright" href={localePath(locale, "/#delivery")}>
-              {dictionary.navigation.delivery}
-            </Link>
-            <Link className="w-fit hover:text-orange-bright" href={localePath(locale, "/#service")}>
-              {dictionary.navigation.service}
+            <Link className="w-fit hover:text-orange-bright" href={localePath(locale, "/catalog?department=dept-sport-fitness")}>
+              {dictionary.navigation.sport}
             </Link>
           </div>
         </div>
@@ -64,7 +67,8 @@ export function SiteFooter({ locale, dictionary, common }: SiteFooterProps) {
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-[1600px] flex-col gap-2 px-4 py-4 font-mono text-[0.58rem] uppercase tracking-[0.13em] text-cream/55 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-10">
           <span>© {new Date().getFullYear()} ZETA.UZ</span>
-          <span>{dictionary.nationwideWork}</span>
+          <span>{dictionary.stagingNotice}</span>
+          <span className="hidden md:inline">{dictionary.nationwideWork}</span>
         </div>
       </div>
     </footer>

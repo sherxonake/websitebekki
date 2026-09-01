@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
 import { Manrope, Oswald } from "next/font/google";
 import { notFound } from "next/navigation";
-import { CartProvider } from "@/components/cart-provider";
-import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
 import {
   defaultLocale,
   htmlLang,
@@ -15,6 +12,7 @@ import {
   type Locale,
 } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
+import { getSocialImageMetadata } from "@/i18n/metadata";
 import { getSiteUrl, siteConfig } from "@/lib/site";
 import "../globals.css";
 
@@ -53,6 +51,7 @@ export async function generateMetadata({ params }: LocaleMetadataProps): Promise
   const dictionary = await getDictionary(locale);
   const canonical = localePath(locale, "/");
   const alternateLocale = locale === localeCode.ru ? localeCode.uz : localeCode.ru;
+  const socialImage = getSocialImageMetadata(dictionary.common.socialImageAlt);
 
   return {
     metadataBase: getSiteUrl(),
@@ -79,13 +78,13 @@ export async function generateMetadata({ params }: LocaleMetadataProps): Promise
       url: canonical,
       title: dictionary.common.siteTitle,
       description: dictionary.common.socialDescription,
-      images: [{ ...siteConfig.socialImage, alt: dictionary.common.socialImageAlt }],
+      images: [socialImage],
     },
     twitter: {
       card: "summary_large_image",
       title: dictionary.common.siteTitle,
       description: dictionary.common.socialDescription,
-      images: [siteConfig.socialImage.url],
+      images: [socialImage],
     },
   };
 }
@@ -93,7 +92,6 @@ export async function generateMetadata({ params }: LocaleMetadataProps): Promise
 export default async function RootLayout({ children, params }: LocaleLayoutProps) {
   const { locale: localeParam } = await params;
   const locale = requireLocale(localeParam);
-  const dictionary = await getDictionary(locale);
 
   return (
     <html
@@ -101,21 +99,7 @@ export default async function RootLayout({ children, params }: LocaleLayoutProps
       data-scroll-behavior="smooth"
       className={`${manrope.variable} ${oswald.variable}`}
     >
-      <body className="flex min-h-screen flex-col">
-        <CartProvider>
-          <SiteHeader
-            locale={locale}
-            dictionary={dictionary.header}
-            common={dictionary.common}
-          />
-          <main className="flex-1">{children}</main>
-          <SiteFooter
-            locale={locale}
-            dictionary={dictionary.footer}
-            common={dictionary.common}
-          />
-        </CartProvider>
-      </body>
+      <body className="min-h-screen">{children}</body>
     </html>
   );
 }

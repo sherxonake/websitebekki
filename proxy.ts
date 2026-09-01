@@ -16,6 +16,29 @@ interface LanguagePreference {
 }
 
 const localeCookieMaxAge = 60 * 60 * 24 * 365;
+const backofficePathPattern = /^\/(?:ru|uz)\/backoffice(?:\/|$)/;
+const unlocalizedBackofficePathPattern = /^\/backoffice(?:\/|$)/;
+const mobileDemoPathPattern = /^\/(?:ru|uz)\/mobile-app(?:\/|$)/;
+const unlocalizedMobileDemoPathPattern = /^\/mobile-app(?:\/|$)/;
+const localeNeutralMetadataPathPattern = /^\/opengraph-image$/;
+
+export function isLocaleNeutralMetadataPath(pathname: string): boolean {
+  return localeNeutralMetadataPathPattern.test(pathname);
+}
+
+export function isBackofficeRequestPath(pathname: string): boolean {
+  return (
+    backofficePathPattern.test(pathname) ||
+    unlocalizedBackofficePathPattern.test(pathname)
+  );
+}
+
+export function isMobileDemoRequestPath(pathname: string): boolean {
+  return (
+    mobileDemoPathPattern.test(pathname) ||
+    unlocalizedMobileDemoPathPattern.test(pathname)
+  );
+}
 
 function getPathLocale(pathname: string): Locale | undefined {
   const firstSegment = pathname.split("/")[1] ?? "";
@@ -83,6 +106,13 @@ function setLocaleCookie(response: NextResponse, locale: Locale): void {
 }
 
 export function proxy(request: NextRequest) {
+  if (isLocaleNeutralMetadataPath(request.nextUrl.pathname)) {
+    return NextResponse.next();
+  }
+
+  const isBackofficeRequest = isBackofficeRequestPath(request.nextUrl.pathname);
+  const isMobileDemoRequest = isMobileDemoRequestPath(request.nextUrl.pathname);
+  const suppressLocaleCookie = isBackofficeRequest || isMobileDemoRequest;
   const pathLocale = getPathLocale(request.nextUrl.pathname);
 
   if (pathLocale) {
@@ -92,7 +122,10 @@ export function proxy(request: NextRequest) {
       request: { headers: requestHeaders },
     });
 
-    if (request.cookies.get(localeCookieName)?.value === pathLocale) {
+    if (
+      suppressLocaleCookie ||
+      request.cookies.get(localeCookieName)?.value === pathLocale
+    ) {
       return response;
     }
 
@@ -105,7 +138,9 @@ export function proxy(request: NextRequest) {
   redirectUrl.pathname = localePath(locale, redirectUrl.pathname);
 
   const response = NextResponse.redirect(redirectUrl);
-  setLocaleCookie(response, locale);
+  if (!suppressLocaleCookie) {
+    setLocaleCookie(response, locale);
+  }
   return response;
 }
 

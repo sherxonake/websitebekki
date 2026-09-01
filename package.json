@@ -7,13 +7,22 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint . --max-warnings=0",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "catalog:import": "tsx scripts/catalog/cli.ts import",
+    "catalog:check": "tsx scripts/catalog/cli.ts check",
+    "catalog:test": "tsx --test scripts/catalog/catalog.test.ts",
+    "storefront:export": "tsx scripts/catalog/export-storefront.ts",
+    "storefront:test": "tsx --test scripts/storefront/storefront.test.ts",
+    "demo-leads:test": "tsx --test scripts/demo-leads/demo-leads.test.ts",
+    "backoffice:test": "node -e \"const { readdirSync } = require('node:fs'); const { resolve } = require('node:path'); const { spawnSync } = require('node:child_process'); const tests = readdirSync('scripts/backoffice').filter((file) => file.endsWith('.test.ts')).sort().map((file) => 'scripts/backoffice/' + file); const result = spawnSync(process.execPath, ['--conditions=react-server', '--import', 'tsx', '--test', ...tests], { stdio: 'inherit', env: { ...process.env, NODE_PATH: resolve('node_modules/next/dist/compiled') } }); process.exit(result.status ?? 1);\"",
+    "mobile-demo:test": "node -e \"const { readdirSync } = require('node:fs'); const { resolve } = require('node:path'); const { spawnSync } = require('node:child_process'); const tests = readdirSync('scripts/mobile-demo').filter((file) => file.endsWith('.test.ts')).sort().map((file) => 'scripts/mobile-demo/' + file); const result = spawnSync(process.execPath, ['--conditions=react-server', '--import', 'tsx', '--test', ...tests], { stdio: 'inherit', env: { ...process.env, NODE_PATH: resolve('node_modules/next/dist/compiled') } }); process.exit(result.status ?? 1);\""
   },
   "dependencies": {
     "lucide-react": "1.37.0",
     "next": "16.3.3",
     "react": "19.2.8",
-    "react-dom": "19.2.8"
+    "react-dom": "19.2.8",
+    "zod": "4.5.4"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.3.3",
@@ -22,7 +31,9 @@
     "@types/react-dom": "19.2.3",
     "eslint": "9.39.2",
     "eslint-config-next": "16.3.3",
+    "exceljs": "4.4.0",
     "tailwindcss": "4.3.3",
+    "tsx": "4.23.13",
     "typescript": "5.9.3"
   }
 }
